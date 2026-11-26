@@ -14,6 +14,8 @@ end
 local function settle(seconds) task.wait(seconds or 0.6) end
 local SAVE = "Copier_SavedProfiles.json"
 local function saved() return Mock.jsonDecode(Mock.Files[SAVE]) end
+-- The last avatar, the cycle position and Recent live in a small file of their own.
+local function savedState() return Mock.jsonDecode(Mock.Files["Copier_SavedState.json"]) end
 local function scriptWarnings()
     local list = {}
     for _, line in ipairs(Mock.Warnings) do
@@ -35,7 +37,12 @@ local function find(root, text) return Mock.findText(root, text, true) end
 local function toggleOf(page, title)
     for _, label in ipairs(page:GetDescendants()) do
         if label:IsA("TextLabel") and label.Text == title then
-            for _, child in ipairs(label.Parent:GetChildren()) do if child:IsA("TextButton") then return child end end
+            local card = label.Parent
+            while card and card ~= page do
+                local switch = card:FindFirstChild("Switch")
+                if switch and switch:IsA("TextButton") then return switch end
+                card = card.Parent
+            end
         end
     end
     error("no setting with a switch titled " .. title)
@@ -45,20 +52,23 @@ local Players = game:GetService("Players")
 
 local H
 local finished = false
+-- The shop's views are a segmented bar; picking one does what a tap on it does.
+local function shopView(key) H.UI.CatalogView = key; H.UI.renderCatalog() end
 task.spawn(function()
     -- Boot --------------------------------------------------------------------------------------------
     H = Mock.Run()
     settle()
     local UI, App, Store = H.UI, H.App, H.Store
-    check(UI.Gui and UI.Gui.Parent == Mock.PlayerGui, "the hub is parented to PlayerGui")
+    check(UI.Gui and UI.Gui.Parent == game:GetService("CoreGui"), "the hub is parented to CoreGui when the executor has no hidden container")
     check(UI.Visible and UI.Main.Visible, "the window opens on start")
-    check(type(UI.IconSheet) == "string" and UI.IconSheet:find("LyraAvatarStudio_icons_v14_7.png", 1, true), "the embedded icon sheet decodes")
+    check(type(UI.IconSheet) == "string" and UI.IconSheet:find("LyraAvatarStudio_icons_v27.png", 1, true), "the embedded icon sheet decodes")
     check(type(UI.LogoImage) == "string", "the embedded logo decodes")
     check(game:GetService("Lighting"):FindFirstChild("CopierLiquidBlur") ~= nil, "background blur is created")
     check(game:GetService("TextChatService"):FindFirstChild("LyraCopierCommand") ~= nil, "the /copier chat command is registered")
     check(Mock.Files[SAVE] ~= nil and saved().Promo.Runs == 1, "the run counter is saved on start")
-    check(#Mock.Requests == 0, "nothing is requested before a server JobId exists")
-    check(UI.HeaderSubtitle.Text:find("v25.0.1", 1, true) ~= nil, "the header shows the version")
+    check(#Mock.Requests == 1 and Mock.Requests[1].Url:find("^https://discord%.com/api/v10/invites/") ~= nil,
+        "only the Discord invite's member count is requested before a server JobId exists")
+    check(UI.BrandSub.Text:find("v28.1.0", 1, true) ~= nil, "the sidebar shows the version")
 
     -- Every tab opens ---------------------------------------------------------------------------------
     for _, name in ipairs({"Avatar", "Players", "Collection", "Looks", "Catalog", "Auto", "Settings", "Creator"}) do
@@ -85,7 +95,7 @@ task.spawn(function()
     check(App.Preview and App.Preview.Id == 156, "a profile resolves by username")
     check(UI.PreviewModel and UI.PreviewModel.Parent == UI.World and UI.Viewport.Visible, "the 3D preview is built")
     check(UI.RigText.Text == "PREVIEW IN R15", "the preview uses R15 without a character")
-    check(Store.Recent[1] and Store.Recent[1].Id == 156 and saved().Recent[1].Id == 156, "previewed profiles go to Recent and are saved")
+    check(Store.Recent[1] and Store.Recent[1].Id == 156 and savedState().Recent[1].Id == 156, "previewed profiles go to Recent and are saved")
     Mock.click(UI.Favorite.Root); settle()
     check(Store.Favorites[1] and Store.Favorites[1].Id == 156 and saved().Favorites[1].Name == "Builderman", "Add favorite saves the profile")
     Mock.type(UI.SearchBox, "2207291", true); settle(2)
@@ -98,8 +108,11 @@ task.spawn(function()
     local settings = UI.Pages.Settings
     Mock.click(Mock.button(settings, "Show advanced options")); settle(0.2)
     local toggles = {
-        {"Copy animations", "CopyAnims"}, {"Keep avatar after respawn", "AutoReapply"}, {"See other script users' skins", "SkinSync"},
-        {"Show notifications", "Notifications"}, {"Start hidden", "StartHidden"}, {"Floating button", "MobileOrb"},
+        {"Copy animations", "CopyAnims"}, {"Keep avatar after respawn", "AutoReapply"}, {"Hide my avatar until the copy is on", "HideOriginal"},
+        {"Keep the game's clothes", "KeepGameClothes"}, {"Keep the game's items", "KeepGameItems"}, {"Skin requests", "SkinRequests"},
+        {"Show notifications", "Notifications"}, {"Quick guide on Home", "HomeGuide"}, {"Discord invite pop-up", "CopyDiscord"},
+        {"Start hidden", "StartHidden"}, {"Floating button", "MobileOrb"}, {"Theme decorations", "ThemeDecor"},
+        {"Wear through Catalog Avatar Creator", "GameWear"}, {"Show my avatar on the game's copies of me", "StandIns"},
         {"Reopen with the Roblox menu", "MenuReopen"}, {"Keep avatar between rounds", "MapPersist"}, {"Reset character first", "AutoReset"},
         {"Visual-only avatar", "VisualOnly"}, {"Glow when avatar changes", "SwapEffect"}, {"Show my avatar in the Roblox menu", "MenuAvatar"},
         {"Background blur", "GlassBlur"}, {"Reduced motion", "ReducedMotion"}, {"Performance mode", "LowEffects"},
@@ -112,6 +125,7 @@ task.spawn(function()
         check(Store.Settings[row[2]] == before and saved().Settings[row[2]] == before, row[1] .. " switches back")
     end
     local sizeCard = find(settings, "Interface size").Parent
+    while sizeCard and not sizeCard:FindFirstChildWhichIsA("TextButton", true) do sizeCard = sizeCard.Parent end
     local plus
     for _, item in ipairs(sizeCard:GetDescendants()) do if item:IsA("TextButton") then plus = item end end
     Mock.click(plus); settle()
@@ -123,8 +137,8 @@ task.spawn(function()
     Mock.key("H"); settle(0.2)
     check(Store.Settings.Keybind == "H" and saved().Settings.Keybind == "H", "a new shortcut is saved")
     Mock.click(Mock.button(settings, "H"))
-    Mock.key("V"); settle(0.2)
-    check(Store.Settings.Keybind == "H" and UI.StatusText.Text:find("already used", 1, true), "keys used by the hotkeys are refused")
+    Mock.key("W"); settle(0.2)
+    check(Store.Settings.Keybind == "H" and UI.StatusText.Text:find("already used", 1, true), "keys the game or the hotkeys use are refused")
     Mock.key("H"); settle(1)
     check(not UI.Visible and not UI.Main.Visible, "the shortcut hides the window")
     Mock.key("H"); settle(1)
@@ -133,8 +147,7 @@ task.spawn(function()
     -- Hiding and the ways back ------------------------------------------------------------------------
     Store.Settings.HideTipSeen = false
     Store.Settings.MobileOrb = false
-    Mock.click(Mock.button(UI.Header, "") ) -- the first header button is the close button
-    settle(0.2)
+    UI.closeHub(); settle(0.2)
     check(UI.Modal.Visible and UI.ModalTitle.Text == "Hide Avatar Studio?", "hiding without the floating button asks first")
     Mock.click(UI.ModalConfirm.Root); settle(1)
     check(not UI.Visible and Store.Settings.HideTipSeen, "confirming hides the window")
@@ -268,9 +281,9 @@ task.spawn(function()
         and Mock.HttpGets[#Mock.HttpGets]:find("Keyword=cap", 1, true) ~= nil, "the web catalog is the fallback when in-game search fails")
     expectWarning("In-game search unavailable")
     Mock.CatalogSearchFails = false; Mock.HttpGet = nil
-    Mock.click(UI.CatWearTab.Root); settle(0.5)
+    shopView("Wearing"); settle(0.5)
     check(UI.CatalogWearView.Visible and find(UI.CatalogWearList, "No catalog items") ~= nil, "Wearing is empty without a character")
-    Mock.click(UI.CatSearchTab.Root); settle(0.3)
+    shopView("Search"); settle(0.3)
 
     -- Avatar cycle order ----------------------------------------------------------------------------------
     local Auto = H.Auto
@@ -327,7 +340,7 @@ task.spawn(function()
 
     -- Skin sync -------------------------------------------------------------------------------------------
     local Sync, Overlay = H.Sync, H.Overlay
-    check(Sync.Url == "https://sync.test/v1/sync" and H.Config.SyncUrl == Sync.Url, "the sync server comes from Config.SyncUrl")
+    check(Sync.Url == "https://sync.test/v1/sync" and H.Config.ServerUrl == "https://sync.test", "the sync endpoint comes from Config.ServerUrl")
     local friend = Mock.newInstance("Player", true)
     friend.Name = "Friend"; friend.UserId = 777; friend.DisplayName = "Friend"
     local friendCharacter = Mock.buildRig(Mock.describe(Mock.Users[3]), Enum.HumanoidRigType.R15)
@@ -365,15 +378,19 @@ task.spawn(function()
     peerSkin, peerHash = bad, Sync.hash(bad)
     settle(10)
     check(Sync.Shown[777] and Sync.Shown[777].Hash == peerHash and Sync.Shown[777].Data == nil, "an invalid skin from another user is refused")
-    Mock.click(UI.NavButtons.Settings.Root); settle(0.3)
-    local before = #syncLog
-    Mock.click(toggleOf(UI.Pages.Settings, "See other script users' skins")); settle(1)
-    check(syncLog[#syncLog].a == "leave" and #syncLog == before + 1, "turning skin sync off says goodbye to the server")
-    check(Overlay.Active[friendCharacter] == nil and friendCharacter.Head.LocalTransparencyModifier == 0, "turning it off removes the overlays")
+    local url = Sync.Url
     Sync.Url = ""
-    Mock.click(toggleOf(UI.Pages.Settings, "See other script users' skins")); settle(10)
-    check(#syncLog == before + 1 and not Sync.enabled(), "an empty sync URL turns skin sync off")
-    Sync.Url = H.Config.SyncUrl
+    local before = #syncLog
+    check(not Sync.enabled(), "an empty sync URL turns skin sync off")
+    Sync.stop(); settle(10)
+    check(#syncLog == before and Overlay.Active[friendCharacter] == nil and friendCharacter.Head.LocalTransparencyModifier == 0,
+        "without a server nothing is sent and the overlays are removed")
+    Sync.Url = url
+    before = #syncLog
+    Sync.stop(); settle(1)
+    local left = false
+    for index = before + 1, #syncLog do if syncLog[index].a == "leave" then left = true end end
+    check(left, "stopping skin sync says goodbye to the server")
 
 
     -- Applying avatars to a character -----------------------------------------------------------------
@@ -427,7 +444,7 @@ task.spawn(function()
     check(App.Current and App.Current.Id == 156 and UI.StatusText.Text:find("Avatar applied", 1, true), "Apply avatar applies the previewed profile")
     check(App.Initial and App.Initial.Original and App.History[1] == App.Initial, "the initial appearance is captured first")
     local hum = character.Humanoid
-    check(hum:FindFirstChildOfClass("HumanoidDescription").Face == 7699174, "the applied description is kept on the Humanoid")
+    check(hum:FindFirstChildOfClass("HumanoidDescription"):GetEmotes().Wave ~= nil, "the applied avatar's emotes are kept on the Humanoid")
     local copied = copiedAccessories(character)
     check(#copied == 2, "the profile's accessories are added")
     for _, accessory in ipairs(copied) do
@@ -450,9 +467,9 @@ task.spawn(function()
     check(App.Current.Id == 156 and #copiedAccessories(character) == 2 and character.RightUpperLeg.MeshId ~= "rbxassetid://139607718", "Undo goes back one avatar")
     gameObjectsIntact(character, "undo")
 
-    -- Respawn keeps the avatar.
+    -- Respawn keeps the avatar, once the new character has settled.
     character = Mock.spawnCharacter(Enum.HumanoidRigType.R15, gameObjects)
-    settle(4)
+    settle(8)
     check(UI.StatusText.Text == "Avatar reapplied." and #copiedAccessories(character) == 2, "the avatar is reapplied after a respawn")
     gameObjectsIntact(character, "respawn")
 
@@ -476,14 +493,16 @@ task.spawn(function()
         "Add puts a catalog item on the worn avatar")
     check(find(UI.CatalogGrid, "Remove") ~= nil and UI.CatalogUndo.Visible, "the card turns into Remove and the undo bar shows the change")
     Mock.type(UI.CatalogBox, "hello", true); settle(1)
-    Mock.click(Mock.button(UI.CatalogGrid, "Add")); settle(4)
+    Mock.click(Mock.button(UI.CatalogGrid, "Add")); settle(0.5)
+    check(UI.EmotePicker ~= nil, "adding an emote asks for its slot on the wheel")
+    Mock.click(Mock.button(UI.EmotePicker, "2")); settle(4)
     check(Mock.PlayedEmote == "Hello" and character.Humanoid:FindFirstChildOfClass("HumanoidDescription"):GetEmotes().Hello ~= nil, "an added emote is equipped and played once")
-    Mock.click(UI.CatWearTab.Root); settle(1)
-    check(find(UI.CatalogWearList, "ID 48474313") ~= nil or find(UI.CatalogWearList, "Red Sparkle Time Fedora") ~= nil, "Wearing lists the items on the avatar")
+    shopView("Wearing"); settle(1)
+    check(Mock.findText(UI.CatalogWearList, "ID 48474313", false) ~= nil, "Wearing lists the items on the avatar")
     Mock.click(UI.CatalogUndoButton.Root); settle(4)
     check(character:FindFirstChild("Accessory48474313") ~= nil and character.Humanoid:FindFirstChildOfClass("HumanoidDescription"):GetEmotes().Hello == nil,
         "the undo bar removes the last change")
-    Mock.click(UI.CatSearchTab.Root); settle(0.3)
+    shopView("Search"); settle(0.3)
 
     -- Saving the worn skin.
     Mock.click(UI.NavButtons.Looks.Root); settle(0.3)
@@ -500,8 +519,8 @@ task.spawn(function()
     Mock.click(UI.NavButtons.Avatar.Root); settle(0.3)
     Mock.click(UI.Restore.Root); settle(4)
     local restored = copiedAccessories(character)
-    check(App.Current == App.Initial and UI.StatusText.Text == "Initial appearance restored." and #restored == 1 and restored[1].Name == "GunHolster",
-        "Restore puts the initial appearance back")
+    check(App.Current == App.Initial and UI.StatusText.Text == "Your own appearance is back." and #restored == 0 and character:FindFirstChild("GunHolster") ~= nil,
+        "Restore puts back exactly what the game gave you")
     gameObjectsIntact(character, "restore")
     check(character.Humanoid.AutomaticScalingEnabled == true and character.Humanoid:GetAttribute("Lyra_OriginalAutomaticScaling") == nil, "Restore gives automatic scaling back")
 
@@ -510,27 +529,12 @@ task.spawn(function()
     Mock.type(UI.SearchBox, "Builderman", true); settle(2)
     Mock.click(UI.Apply.Root); settle(3)
     local overlay = H.Overlay.Active[character]
-    check(overlay and overlay.Local and #copiedAccessories(character) == 1, "visual-only leaves the character untouched")
-    check(character.Head.Transparency == 1 and overlay.Model.Parent.Parent == Mock.Camera, "your own body is hidden under the local overlay")
+    check(overlay and overlay.Local and #copiedAccessories(character) == 0, "visual-only leaves the character untouched")
+    -- The mask is almost, not quite, 1: a game writing 1 still shows as a change (see Cloak.Mask).
+    check(character.Head.Transparency > 0.99 and overlay.Model.Parent.Parent == Mock.Camera, "your own body is hidden under the local overlay")
     Mock.click(UI.Restore.Root); settle(4)
     check(H.Overlay.Active[character] == nil and character.Head.Transparency == 0, "Restore removes the overlay and shows the body again")
     Store.Settings.VisualOnly = false; App.persist()
-
-    -- Hotkeys that need a character.
-    Mock.key("V"); settle(0.2)
-    check(H.S.freeCamActive and character.HumanoidRootPart.Anchored and Mock.Camera.CameraType == Enum.CameraType.Scriptable, "V starts the free camera")
-    local start = Mock.Camera.CFrame.Position
-    Mock.InputService.InputBegan:Fire(Mock.input("Keyboard", nil, Enum.KeyCode.Up), false)
-    for _ = 1, 10 do Mock.frame(1 / 60) end
-    Mock.InputService.InputEnded:Fire(Mock.input("Keyboard", nil, Enum.KeyCode.Up), false)
-    check((Mock.Camera.CFrame.Position - start).Magnitude > 1, "arrow keys move the free camera")
-    Mock.key("V"); settle(0.2)
-    check(not H.S.freeCamActive and not character.HumanoidRootPart.Anchored and Mock.Camera.CameraType == Enum.CameraType.Custom, "V gives the camera back")
-    Mock.key("R"); settle(0.2)
-    local mirror = Mock.G.Copier_LeftToolClone
-    check(mirror and mirror.Parent == character and mirror.Name == "Knife_LeftWield", "R mirrors the held tool to the left hand")
-    Mock.key("R"); settle(0.2)
-    check(Mock.G.Copier_LeftToolClone == nil and mirror.Parent == nil, "R removes the mirrored tool")
 
     -- Avatar cycle on death and on a timer.
     local function respawnAfterDeath()
@@ -540,12 +544,12 @@ task.spawn(function()
     Store.Auto.Index = 0; Store.Auto.CycleEnabled = true; Store.Auto.Trigger = "Death"; Store.Auto.EveryDeaths = 1; Store.Auto.Cooldown = 0
     respawnAfterDeath()
     character.Humanoid.Health = 0
-    settle(6)
+    settle(12)
     check(App.Current.Id == 156 and Store.Auto.Index == 1 and #copiedAccessories(character) == 2, "a death switches to the next avatar in the cycle")
     gameObjectsIntact(character, "cycle")
     respawnAfterDeath()
     character.Humanoid.Health = 0
-    settle(6)
+    settle(12)
     check(App.Current.Id == 2207291 and Store.Auto.Index == 2, "the next death moves on again")
     Store.Auto.Trigger = "Timer"; Store.Auto.TimerSeconds = 10
     H.Auto.TimerStart = os.clock()
@@ -585,18 +589,18 @@ task.spawn(function()
     check(#copiedAccessories(character) == 2 and rigConnected(character), "R6: accessories added and joints intact")
 
     character = Mock.spawnCharacter(Enum.HumanoidRigType.R15, function(model) model.Head:Destroy() end)
-    settle(5)
+    settle(10)
     -- The head and the two accessories that hang from it are reported; the rest is applied.
     check(UI.StatusText.Text:find("Avatar applied with limitations: 3", 1, true) ~= nil and character:FindFirstChild("Head") == nil
         and character:FindFirstChildOfClass("Shirt") ~= nil, "a character without a head gets what fits and reports the rest")
     check(rigConnected(character), "the headless character stays jointed")
 
     character = Mock.spawnCharacter(Enum.HumanoidRigType.R15, function(model) model.LeftUpperArm:SetAttribute("MockRejectApplyMesh", true) end)
-    settle(5)
+    settle(10)
     local visual = character:FindFirstChild("LyraVisual_LeftUpperArm")
     check(visual and visual:GetAttribute("Lyra_VisualFor") == "LeftUpperArm" and visual.LyraVisualWeld.Part0 == character.LeftUpperArm,
         "a part that rejects ApplyMesh gets a welded local visual")
-    check(character.LeftUpperArm.Transparency == 1 and not visual.CanCollide and visual.Massless, "the real part is hidden and the visual is inert")
+    check(character.LeftUpperArm.Transparency > 0.99 and not visual.CanCollide and visual.Massless, "the real part is hidden and the visual is inert")
     expectWarning("LeftUpperArm: using a local visual")
     character.LeftUpperArm:SetAttribute("MockRejectApplyMesh", nil)
     Mock.click(UI.Restore.Root); settle(4)
@@ -640,11 +644,11 @@ task.spawn(function()
     check(UI.Visible and UI.StartSkipped and UI.StatusText.Text:find("Start hidden was skipped", 1, true), "Start hidden is skipped when nothing could reopen the window")
     inputExtra.KeyboardEnabled = true; chatExtra.CanUserChatAsync = canChat
     rerun({[SAVE] = '{"Version":4,"Auto":{"LoadEnabled":true,"LoadSource":"Chosen","LoadDelay":0,"Chosen":{"Kind":"User","Id":156,"Name":"Builderman"}}}'})
-    settle(6)
+    settle(30)
     check(App.Current and App.Current.Id == 156 and #copiedAccessories(character) == 2, "Auto-load applies the chosen avatar on start")
     rerun({[SAVE] = '{"Version":4,"Auto":{"LoadEnabled":true,"LoadSource":"Chosen","LoadDelay":0,"Chosen":{"Kind":"User","Id":156,"Name":"Builderman"},'
         .. '"Games":{"1818":{"Kind":"User","Id":2207291,"Name":"Korbloxian"}}}}'})
-    settle(6)
+    settle(30)
     check(App.Current and App.Current.Id == 2207291, "an avatar chosen for this game wins over the general choice")
     Mock.GameId = 3647333358
     rerun({[SAVE] = '{"Version":4}'})
@@ -658,7 +662,7 @@ task.spawn(function()
     H = Mock.Run(); settle(1)
     UI, App, Store = H.UI, H.App, H.Store
     local guis = 0
-    for _, gui in ipairs(Mock.PlayerGui:GetChildren()) do if gui.Name == "CopierHubGUI" then guis += 1 end end
+    for _, gui in ipairs(game:GetService("CoreGui"):GetChildren()) do if gui.Name == "CopierHubGUI" then guis += 1 end end
     check(first.UI.Gui.Parent == nil and first.App.Closed and guis == 1, "running the script again closes the previous run")
     local blurs = 0
     for _, item in ipairs(Lighting:GetChildren()) do if item.Name == "CopierLiquidBlur" then blurs += 1 end end

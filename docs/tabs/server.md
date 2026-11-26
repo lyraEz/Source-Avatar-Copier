@@ -19,6 +19,9 @@ Everyone in your Roblox server, in one list. Wear someone's avatar with one tap,
 | **Wear** | Loads the player's avatar and applies it to you. |
 | **Preview** | Opens [Copy Avatar](copy-avatar.md) with that player, so you can turn the 3D model around before applying. On narrow windows only the icon is shown. |
 | **Star** | Adds the player to [Favorites](favorites-recent.md). If they already are one, it asks before removing them. |
+| **Ask skin** | Only with a [server](../features/server.md): shown on players marked **Avatar Studio** (script users sharing a skin). They get a request card and, if they accept, the skin they wear comes to you, to wear or save. Tap again to cancel; a request waits 45 s. |
+
+[Home](home.md) also lists a few players of this server with the same **Wear** and preview buttons.
 
 > [!TIP]
 > The list is sorted by username and refreshes on its own while the tab is open: players who join appear, players who leave disappear.
@@ -40,13 +43,13 @@ flowchart LR
 
 | Part | Code | What it does |
 | --- | --- | --- |
-| The page | [`UI.buildPlayers`](../../src/avatar-copier.lua#L4114-L4123) | The search box, the count and the list. Re-renders when someone joins or leaves. |
-| Filling the list | [`UI.renderPlayers`](../../src/avatar-copier.lua#L4131-L4142) | Reads `Players:GetPlayers()`, sorts by name and adds a row per match. |
-| Filtering | [`UI.matches`](../../src/avatar-copier.lua#L4128-L4130) | Case-insensitive match on name, display name or id. |
-| Waiting for typing | [`UI.scheduleList`](../../src/avatar-copier.lua#L4124-L4127) | Re-renders 0.16 s after the last change, so typing doesn't rebuild the list on every key. |
-| One row | [`UI.profileRow`](../../src/avatar-copier.lua#L4091-L4107) | The picture, the names and the Wear, Preview and star buttons. Shared with Favorites & Recent. |
-| Wear | [`App.wearProfile`](../../src/avatar-copier.lua#L1815-L1824) | Resolves the profile, then applies it. |
-| Star | [`UI.toggleFavorite`](../../src/avatar-copier.lua#L5261-L5266), [`App.toggleFavorite`](../../src/avatar-copier.lua#L1446-L1454) | Asks before removing, adds to the top of the list, saves. |
+| The page | [`UI.buildPlayers`](../../src/avatar-copier.lua#L10984-L10993) | The search box, the count and the list. Re-renders when someone joins or leaves. |
+| Filling the list | [`UI.renderPlayers`](../../src/avatar-copier.lua#L11001-L11019) | Reads `Players:GetPlayers()`, sorts by name and adds a row per match. |
+| Filtering | [`UI.matches`](../../src/avatar-copier.lua#L10998-L11000) | Case-insensitive match on name, display name or id. |
+| Waiting for typing | [`UI.scheduleList`](../../src/avatar-copier.lua#L10994-L10997) | Re-renders 0.16 s after the last change, so typing doesn't rebuild the list on every key. |
+| One row | [`UI.profileRow`](../../src/avatar-copier.lua#L10949-L10977) | The picture, the names and the Wear, Preview and star buttons. Shared with Favorites & Recent. |
+| Wear | [`App.wearProfile`](../../src/avatar-copier.lua#L4936-L4945) | Resolves the profile, then applies it. |
+| Star | [`UI.toggleFavorite`](../../src/avatar-copier.lua#L13714-L13719), [`App.toggleFavorite`](../../src/avatar-copier.lua#L2968-L2976) | Asks before removing, adds to the top of the list, saves. |
 
 ### The list is built from the players in the server
 
@@ -58,7 +61,8 @@ function UI.renderPlayers()
     table.sort(list,function(a,b) return a.Name:lower()<b.Name:lower() end)
     for _,player in ipairs(list) do
         local profile={Id=player.UserId,Name=player.Name,DisplayName=player.DisplayName}
-        if UI.matches(profile,term) then count=count+1; UI.profileRow(UI.PlayerList,profile,count,"players") end
+…
+            UI.profileRow(UI.PlayerList,profile,count,"players",nil,ask)
     end
 ```
 

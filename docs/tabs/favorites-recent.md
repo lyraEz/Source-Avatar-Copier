@@ -37,14 +37,14 @@ Two lists of Roblox profiles: the ones you starred, and the ones you looked at l
 
 | Part | Code | What it does |
 | --- | --- | --- |
-| The page | [`UI.buildCollection`](../../src/avatar-copier.lua#L4143-L4161) | The two list buttons, the filter, the count, **Clear list** and the list. |
-| Filling the list | [`UI.renderCollection`](../../src/avatar-copier.lua#L4162-L4181) | Picks `Store.Favorites` or `Store.Recent`, filters it and adds one row per profile with a remove button. |
-| One row | [`UI.profileRow`](../../src/avatar-copier.lua#L4091-L4107) | Shared with [Server](server.md). Here the last button removes the row instead of starring. |
-| Starring | [`App.toggleFavorite`](../../src/avatar-copier.lua#L1446-L1454) | Adds to the top, refuses past 200, saves. |
-| Is it a favorite? | [`App.favoriteIndex`](../../src/avatar-copier.lua#L1441-L1445) | Matches by user id, or by name when there is no id. |
-| Recent | [`App.addRecent`](../../src/avatar-copier.lua#L1455-L1460) | Moves the profile to the top, keeps 30. |
-| Confirmations | [`UI.confirm`](../../src/avatar-copier.lua#L5245-L5260) | The Cancel / Confirm dialog. |
-| Saving | [`App.persist`](../../src/avatar-copier.lua#L1437-L1440) → [`Store.save`](../../src/avatar-copier.lua#L1416-L1420) | Writes `Copier_SavedProfiles.json` (see [Data formats](../reference/data-formats.md#saved-file)). |
+| The page | [`UI.buildCollection`](../../src/avatar-copier.lua#L11020-L11037) | The two list buttons, the filter, the count, **Clear list** and the list. |
+| Filling the list | [`UI.renderCollection`](../../src/avatar-copier.lua#L11038-L11056) | Picks `Store.Favorites` or `Store.Recent`, filters it and adds one row per profile with a remove button. |
+| One row | [`UI.profileRow`](../../src/avatar-copier.lua#L10949-L10977) | Shared with [Server](server.md). Here the last button removes the row instead of starring. |
+| Starring | [`App.toggleFavorite`](../../src/avatar-copier.lua#L2968-L2976) | Adds to the top, refuses past 200, saves. |
+| Is it a favorite? | [`App.favoriteIndex`](../../src/avatar-copier.lua#L2963-L2967) | Matches by user id, or by name when there is no id. |
+| Recent | [`App.addRecent`](../../src/avatar-copier.lua#L2977-L2982) | Moves the profile to the top, keeps 30. |
+| Confirmations | [`UI.confirm`](../../src/avatar-copier.lua#L13698-L13713) | The Cancel / Confirm dialog. |
+| Saving | [`App.persist`](../../src/avatar-copier.lua#L2932-L2935) → [`Store.save`](../../src/avatar-copier.lua#L2808-L2822) | Writes `Copier_SavedProfiles.json` (see [Data formats](../reference/data-formats.md#saved-file)). |
 
 ### Recent keeps one entry per person, newest first
 
@@ -53,9 +53,11 @@ function App.addRecent(profile)
     for i = #Store.Recent, 1, -1 do if Store.Recent[i].Id == profile.Id then table.remove(Store.Recent, i) end end
     table.insert(Store.Recent, 1, {Id = profile.Id, Name = profile.Name, DisplayName = profile.DisplayName})
     while #Store.Recent > 30 do table.remove(Store.Recent) end
-    App.Refresh(); App.persist()
+    App.Refresh(); App.persistState()
 end
 ```
+
+Recent changes on almost every search, so it is written to the small `Copier_SavedState.json` instead of the whole saved file.
 
 ### Favorites stop at 200
 

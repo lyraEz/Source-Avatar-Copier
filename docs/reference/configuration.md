@@ -2,14 +2,14 @@
 
 # <img src="../assets/icons/reference.png" width="40" alt=""> Configuration
 
-The [`Config`](../../src/avatar-copier.lua#L8-L26) table at the top of `src/avatar-copier.lua` holds the startup options and the hotkeys. Most people never need to touch it: everything a player changes lives in the [Settings](../tabs/settings.md) tab and is saved there.
+The [`Config`](../../src/avatar-copier.lua#L8-L23) table at the top of `src/avatar-copier.lua` holds the startup options and the hotkeys. Most people never need to touch it: everything a player changes lives in the [Settings](../tabs/settings.md) tab and is saved there.
 
 To change a value, edit the script before running it:
 
 ```lua
 local Config = {
     ...
-    FreeCamKey = Enum.KeyCode.B,   -- free camera on B instead of V
+    HideUIKey = Enum.KeyCode.J,   -- hide the game's interface with J instead of K
     ...
 }
 ```
@@ -24,13 +24,9 @@ local Config = {
 | `MapPersist` | `true` | Follows **Keep avatar between rounds** once the window loads. |
 | `CopyAnimation` | `false` | The default for **Copy animations** before you change it in Settings. |
 | `AnimResync` | `true` | Repeats the animation swap once, 1.2 s after applying, so other players load the new animations completely. |
-| `EnableFreeCam` | `true` | Turns the free camera key on or off. |
-| `FreeCamKey` | `V` | Free camera. |
-| `FreeCamSpeed` | `1.5` | How fast the free camera flies. |
-| `DualWieldKey` | `R` | Copy the held tool's handle to the left hand. |
 | `ToolsGiverKey` | `L` | ToolsGiver on or off. |
 | `HideUIKey` | `K` | Hide the game's interface. |
-| `SyncUrl` | `""` | The [skin sync](../features/skin-sync.md) server. Empty keeps skin sync off. |
+| `ServerUrl` | `""` | The address of the server for skin sync, shared names, skin requests, short share codes, Community, Chat and presence, without a path (`"https://your-server.example"`). Empty keeps all of them off. See [Server features](../features/server.md). |
 
 The hub shortcut (<kbd>RightControl</kbd>) isn't in `Config`; change it in [Settings](../tabs/settings.md#open--close).
 
@@ -38,7 +34,7 @@ The hub shortcut (<kbd>RightControl</kbd>) isn't in `Config`; change it in [Sett
 
 With `TargetUsername = "restore"` (or `"stop"`, or your own username), the script doesn't open the window. It gives back the camera, the top bar and Roblox's interface, resets your character so the game gives you a fresh one, and stops. Use it when something went wrong and you want a clean start.
 
-[The restore mode block](../../src/avatar-copier.lua#L139-L147 "targetLower == lp.Name:lower()") is near the top of the script.
+[The restore mode block](../../src/avatar-copier.lua#L153-L161 "targetLower == lp.Name:lower()") is near the top of the script.
 
 ## Under the hood
 
@@ -49,16 +45,18 @@ local Config = {
     AutoReapply = true,
     MapPersist = true,
 …
-    -- Skin sync server, see docs/features/skin-sync.md. Empty keeps skin sync off.
-    SyncUrl = "",
+    -- Server for skin sync, shared names, short share codes, Community and Chat, see docs/features/server.md.
+    -- Empty keeps all of them off.
+    ServerUrl = "",
 }
 ```
 
 | Part | Code | What it does |
 | --- | --- | --- |
-| Settings into `Config` | [`Store.sync`](../../src/avatar-copier.lua#L1411-L1415) | Copies three settings into `Config` on every save. |
-| The preview on start | [the startup block](../../src/avatar-copier.lua#L6089-L6124 "local built,buildError=xpcall(function()") | Searches `TargetUsername` once the window is built. |
-| Hotkeys | [the `InputBegan` handler](../../src/avatar-copier.lua#L674-L680 "RegisterConnection(UIS.InputBegan:Connect(function(input, processed)") | Reads the four `Config` keys. |
+| Settings into `Config` | [`Store.sync`](../../src/avatar-copier.lua#L2803-L2807) | Copies three settings into `Config` on every save. |
+| The preview on start | [the startup block](../../src/avatar-copier.lua#L22093-L22158 "local built,buildError=xpcall(function()") | Searches `TargetUsername` once the window is built. |
+| Hotkeys | [the `InputBegan` handler](../../src/avatar-copier.lua#L1466-L1470 "RegisterConnection(UIS.InputBegan:Connect(function(input, processed)") | Reads the two `Config` keys. |
+| The server | [`ServerUrl`](../../src/avatar-copier.lua#L24 "local ServerUrl = type(Config.ServerUrl)") | `Config.ServerUrl` without a trailing `/`; every server path is built from it. |
 
 ---
 

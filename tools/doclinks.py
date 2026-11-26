@@ -6,8 +6,9 @@ A line link into the script says what it points at, so the line numbers can be c
   [`Catalog.search`](../../src/avatar-copier.lua#L2419-L2444)
       The text names a top-level definition; luau-ast gives its first and last line.
   [the hotkeys](../../src/avatar-copier.lua#L1008-L1014 "UIS.InputBegan:Connect")
-      The title is text from exactly one line of the script. When that line starts a top-level
-      statement the link covers the whole statement, otherwise just that line.
+      The title is text from exactly one line of the script, outside the translation table
+      (Lang.Data). When that line starts a top-level statement the link covers the whole
+      statement, otherwise just that line.
 
 The tool reports links whose lines are wrong, or rewrites them with --write. It also checks that every
 ```lua excerpt block matches the script line by line (lines that are only "…" are skipped), and that
@@ -94,6 +95,10 @@ def main():
     defs, statements = definitions(sys.argv[1])
     source = open(os.path.join(ROOT, SRC), encoding="utf-8").read().split("\n")
     stripped = [line.strip() for line in source]
+    # The translation table repeats every English text; titles are looked up in the code only.
+    table = [number for number, line in enumerate(source, 1) if line.startswith("Lang.Data = [==[")]
+    table_end = next((number for number, line in enumerate(source, 1) if table and number > table[0] and line.startswith("]==]")), None)
+    in_table = (lambda number: table[0] < number < table_end) if table and table_end else (lambda number: False)
     docs = {path: open(os.path.join(ROOT, path), encoding="utf-8").read() for path in markdown_files()}
     anchors = {}
     for path, text in docs.items():
@@ -112,7 +117,7 @@ def main():
             nonlocal fixed
             label, target, anchor, title = match.groups()
             if title:
-                spots = [number for number, line in enumerate(source, 1) if title in line]
+                spots = [number for number, line in enumerate(source, 1) if title in line and not in_table(number)]
                 if len(spots) != 1:
                     problems.append(f'{path}: "{title}" is on {len(spots)} lines of {SRC}; it must be on exactly one')
                     return match.group(0)

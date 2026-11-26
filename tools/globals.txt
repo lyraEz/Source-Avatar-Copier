@@ -23,6 +23,9 @@ NumberRange
 Random
 Content
 CatalogSearchParams
+OverlapParams
+Font
+time
 # Executor functions, always checked with type() before use
 readfile
 writefile
@@ -34,5 +37,16 @@ toclipboard
 request
 http_request
 syn
-getconnections
 firetouchinterest
+getcallbackvalue
+makefolder
+isfolder
+listfiles
+delfile
+gethui
+identifyexecutor
+getexecutorname
+queue_on_teleport
+queueonteleport
+fluxus
+WebSocket

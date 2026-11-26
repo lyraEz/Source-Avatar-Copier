@@ -75,6 +75,8 @@ Vector3Meta = strict("Vector3", {
     Dot = function(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end,
     Cross = function(a, b) return v3(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X) end,
     Lerp = function(a, b, t) return v3(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t, a.Z + (b.Z - a.Z) * t) end,
+    Min = function(a, b) return v3(math.min(a.X, b.X), math.min(a.Y, b.Y), math.min(a.Z, b.Z)) end,
+    Max = function(a, b) return v3(math.max(a.X, b.X), math.max(a.Y, b.Y), math.max(a.Z, b.Z)) end,
 })
 Vector3Meta.__add = function(a, b) expect(a, "Vector3", "Vector3 +"); expect(b, "Vector3", "Vector3 +"); return v3(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end
 Vector3Meta.__sub = function(a, b) expect(a, "Vector3", "Vector3 -"); expect(b, "Vector3", "Vector3 -"); return v3(a.X - b.X, a.Y - b.Y, a.Z - b.Z) end
@@ -131,6 +133,14 @@ CFrameMeta = strict("CFrame", {
     ToObjectSpace = function(self, other) expect(other, "CFrame", "CFrame:ToObjectSpace"); return compose(inverse(self), other) end,
     ToWorldSpace = function(self, other) expect(other, "CFrame", "CFrame:ToWorldSpace"); return compose(self, other) end,
     PointToObjectSpace = function(self, point) local c = inverse(self).C; local x, y, z = rotate(c, point.X, point.Y, point.Z); return v3(x + c[1], y + c[2], z + c[3]) end,
+    VectorToObjectSpace = function(self, v) expect(v, "Vector3", "CFrame:VectorToObjectSpace"); local x, y, z = rotate(inverse(self).C, v.X, v.Y, v.Z); return v3(x, y, z) end,
+    VectorToWorldSpace = function(self, v) expect(v, "Vector3", "CFrame:VectorToWorldSpace"); local x, y, z = rotate(self.C, v.X, v.Y, v.Z); return v3(x, y, z) end,
+    ToAxisAngle = function(self)
+        local c = self.C
+        local angle = math.acos(math.clamp((c[4] + c[8] + c[12] - 1) / 2, -1, 1))
+        local axis = v3(c[11] - c[9], c[6] - c[10], c[7] - c[5])
+        return axis.Magnitude > 1e-9 and axis.Unit or v3(1, 0, 0), angle
+    end,
     GetComponents = function(self) return table.unpack(self.C) end,
     components = function(self) return table.unpack(self.C) end,
     ToEulerAnglesYXZ = function(self)
@@ -178,6 +188,15 @@ local CFrame = {
     Angles = function(x, y, z) return compose(compose(rx(x), ry(y)), rz(z)) end,
 }
 CFrame.fromOrientation = CFrame.fromEulerAnglesYXZ
+-- Rodrigues' rotation formula.
+function CFrame.fromAxisAngle(axis, angle)
+    expect(axis, "Vector3", "CFrame.fromAxisAngle"); number(angle, "CFrame.fromAxisAngle")
+    local u = axis.Unit
+    local x, y, z, c, s = u.X, u.Y, u.Z, math.cos(angle), math.sin(angle)
+    local t = 1 - c
+    return fromRotation(t * x * x + c, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + c, t * y * z - s * x,
+        t * x * z - s * y, t * y * z + s * x, t * z * z + c)
+end
 
 local UDimMeta = strict("UDim")
 UDimMeta.__eq = function(a, b) return a.Scale == b.Scale and a.Offset == b.Offset end
@@ -207,6 +226,9 @@ end
 Color3Meta = strict("Color3", nil, {Lerp = function(a, b, t)
     expect(b, "Color3", "Color3:Lerp")
     return color(a.R + (b.R - a.R) * t, a.G + (b.G - a.G) * t, a.B + (b.B - a.B) * t)
+end, ToHex = function(a)
+    local function byte(v) return math.clamp(math.floor(v * 255 + 0.5), 0, 255) end
+    return string.format("%02x%02x%02x", byte(a.R), byte(a.G), byte(a.B))
 end})
 Color3Meta.__eq = function(a, b) return a.R == b.R and a.G == b.G and a.B == b.B end
 local Color3 = {new = color, fromRGB = function(r, g, b) return color((r or 0) / 255, (g or 0) / 255, (b or 0) / 255) end}
@@ -340,6 +362,15 @@ local ENUMS = {
     CatalogSortType = {"Relevance", "PriceHighToLow", "PriceLowToHigh", "RecentlyCreated", "MostFavorited", "Bestselling"},
     CatalogSortAggregation = {"PastDay", "PastWeek", "AllTime"},
     SalesTypeFilter = {"All", "Collectibles", "Premium"},
+    AnimationPriority = {"Idle", "Movement", "Action", "Action2", "Action3", "Action4", "Core"},
+    BodyPart = {"Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg"},
+    CameraMode = {"Classic", "LockFirstPerson"},
+    ChatVersion = {"LegacyChatService", "TextChatService"},
+    FontStyle = {"Normal", "Italic"},
+    FontWeight = {"Thin", "ExtraLight", "Light", "Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Heavy"},
+    HumanoidStateType = {"FallingDown", "Running", "RunningNoPhysics", "Climbing", "StrafingNoPhysics", "Ragdoll", "GettingUp", "Jumping", "Landed",
+        "Flying", "Freefall", "Seated", "PlatformStanding", "Dead", "Swimming", "Physics", "None"},
+    RaycastFilterType = {"Exclude", "Include"},
 }
 local EnumItemMeta = {__type = "EnumItem", __tostring = function(self) return "Enum." .. self.EnumType .. "." .. self.Name end}
 EnumItemMeta.__index = function(_, key) fail(tostring(key) .. " is not a valid member of EnumItem") end
@@ -1415,7 +1446,7 @@ camera.Parent = workspaceService
 local otherPlayers = {}
 Mock.OtherPlayers = otherPlayers
 
-local playersService = service("Players", {LocalPlayer = player,
+local playersService = service("Players", {LocalPlayer = player, MaxPlayers = 12,
     GetPlayers = function() local list = {player}; for _, other in ipairs(otherPlayers) do table.insert(list, other) end; return list end,
     GetPlayerByUserId = function(_, id) if id == player.UserId then return player end; for _, other in ipairs(otherPlayers) do if other.UserId == id then return other end end; return nil end,
     GetPlayerFromCharacter = function(_, character)
@@ -1445,7 +1476,10 @@ service("RunService", {
 }, {"RenderStepped", "Heartbeat", "Stepped"})
 Mock.RenderSteps = {}
 local inputService = service("UserInputService", {KeyboardEnabled = true, TouchEnabled = false, MouseEnabled = true, MouseBehavior = Enum.MouseBehavior.Default,
-    GetFocusedTextBox = function() return Mock.Focused end}, {"InputBegan", "InputChanged", "InputEnded"})
+    GetFocusedTextBox = function() return Mock.Focused end,
+    IsKeyDown = function(_, key) expect(key, "EnumItem", "UserInputService:IsKeyDown"); return Mock.KeysDown[key.Name] == true end,
+    GetMouseLocation = function() return Vector2.new(640, 360) end}, {"InputBegan", "InputChanged", "InputEnded"})
+Mock.KeysDown = {}
 service("GuiService", nil, {"MenuOpened", "MenuClosed"})
 service("Lighting")
 service("ReplicatedStorage"); service("ReplicatedFirst"); service("StarterPack"); service("Debris")

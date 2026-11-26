@@ -44,22 +44,22 @@ flowchart LR
 - About twice a second the overlay re-links parts the game rebuilt and hides parts that loaded late. If the game deletes the overlay, it is rebuilt from a spare copy, up to 20 times.
 - Some games draw the visible body as a separate model named after the player (Evade keeps it in `workspace.Rigs`). The overlay follows and hides that model instead.
 
-The same overlay is used to draw other players' skins in [Skin sync](skin-sync.md).
+The same overlay draws other script users' skins when a [server](server.md) is set.
 
 ## Under the hood
 
 | Part | Code | What it does |
 | --- | --- | --- |
-| Is it on? | [`Overlay.visualOnly`](../../src/avatar-copier.lua#L5546-L5548) | The setting, or the Evade game id. |
-| Where overlays live | [`Overlay.folder`](../../src/avatar-copier.lua#L5550-L5560) | `LyraSkinOverlays` inside the camera. |
-| The game's visible body | [`Overlay.renderRig`](../../src/avatar-copier.lua#L5563-L5586), [`Overlay.target`](../../src/avatar-copier.lua#L5587-L5589) | Finds a separate render model jointed to your root. |
-| Your own avatar | [`Overlay.showLocal`](../../src/avatar-copier.lua#L5668-L5672) | Called by `App.applySnapshot` instead of `Appearance.apply`. |
-| Preparing the model | [`Overlay.prepare`](../../src/avatar-copier.lua#L5627-L5647) | Removes scripts, collisions and the `Animator`, and stops the Humanoid, so only the copied joints move it. |
-| Attaching | [`Overlay.attach`](../../src/avatar-copier.lua#L5826-L5836), [`Overlay.link`](../../src/avatar-copier.lua#L5756-L5791), [`Overlay.pairJoints`](../../src/avatar-copier.lua#L5719-L5755) | Chooses joints or parts and pairs every overlay part with a real one. |
-| Hiding the real body | [`Overlay.hide`](../../src/avatar-copier.lua#L5794-L5818) | Remembers each original value so it can be put back. |
-| The frame loop | [`Overlay.start`](../../src/avatar-copier.lua#L5868-L5930) | Places every moving part with one `BulkMoveTo` call. |
-| Recovery | [`Overlay.revive`](../../src/avatar-copier.lua#L5838-L5851) | Rebuilds a deleted overlay from its spare copy. |
-| Removing | [`Overlay.clear`](../../src/avatar-copier.lua#L5852-L5862), [`Overlay.clearAll`](../../src/avatar-copier.lua#L5863-L5867) | Destroys the overlay and shows the real body again. |
+| Is it on? | [`Overlay.visualOnly`](../../src/avatar-copier.lua#L15234-L15237) | The setting, or the Evade game id. |
+| Where overlays live | [`Overlay.folder`](../../src/avatar-copier.lua#L15239-L15253) | `LyraSkinOverlays` inside the camera. |
+| The game's visible body | [`Overlay.renderRig`](../../src/avatar-copier.lua#L15339-L15377), [`Overlay.target`](../../src/avatar-copier.lua#L15491-L15514) | Finds a separate render model jointed to your root. |
+| Your own avatar | [`Overlay.showLocal`](../../src/avatar-copier.lua#L15604-L15610) | Called by `App.applySnapshot` instead of `Appearance.apply`. |
+| Preparing the model | [`Overlay.prepare`](../../src/avatar-copier.lua#L15553-L15578) | Removes scripts, collisions and the `Animator`, and stops the Humanoid, so only the copied joints move it. |
+| Attaching | [`Overlay.attach`](../../src/avatar-copier.lua#L16837-L16863), [`Overlay.link`](../../src/avatar-copier.lua#L16418-L16432), [`Overlay.pairJoints`](../../src/avatar-copier.lua#L16381-L16417) | Chooses joints or parts and pairs every overlay part with a real one. |
+| Hiding the real body | [`Overlay.hide`](../../src/avatar-copier.lua#L16732-L16772) | Remembers each original value so it can be put back. |
+| The frame loop | [`Overlay.start`](../../src/avatar-copier.lua#L16902-L16946) | Places every moving part with one `BulkMoveTo` call. |
+| Recovery | [`Overlay.revive`](../../src/avatar-copier.lua#L16865-L16881) | Rebuilds a deleted overlay from its spare copy. |
+| Removing | [`Overlay.clear`](../../src/avatar-copier.lua#L16882-L16896), [`Overlay.clearAll`](../../src/avatar-copier.lua#L16897-L16901) | Destroys the overlay and shows the real body again. |
 
 ### Visual-only mode never touches the character
 
@@ -87,4 +87,4 @@ In the apply path, visual-only mode takes a separate branch. Restore just remove
 
 | ← Previous | Up | Next → |
 | :--- | :---: | ---: |
-| [Skin sync](skin-sync.md) | [All docs](../README.md) | [Architecture](../reference/architecture.md) |
+| [Server features](server.md) | [All docs](../README.md) | [Themes and languages](themes-and-languages.md) |

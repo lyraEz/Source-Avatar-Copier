@@ -124,10 +124,24 @@ Start hidden is on but the floating button and the menu shortcut are off, there 
 **The icons look simpler and the logo is just "AC".**
 Your executor has no `getcustomasset`, so the embedded images can't be loaded and the built-in vector icons are drawn instead.
 
-## Skin sync
+## Server features
 
-**I don't see other script users' skins.**
-Skin sync is off in this repository: `Config.SyncUrl` is empty until you set a server (see [Skin sync](features/skin-sync.md)). With an address set, all of these must be true: **See other script users' skins** is on for both of you, `Config.SyncUrl` is set, your executor has `request` (or `http_request`/`syn.request`), and you are in a live server (Roblox Studio has no `JobId`). Skins are checked every few seconds, and a skin that fails validation or can't be built is not drawn.
+**I don't see other script users' skins, and there is no Community or Chat.**
+These need a server, and none is set in this repository: `Config.ServerUrl` is empty (see [Server features](features/server.md)). With an address set, your executor must have `request` (or `http_request`/`syn.request`) and you must be in a live server (Roblox Studio has no `JobId`). Skins are checked every few seconds, and a skin that fails validation or can't be built is not drawn.
+
+**"Short codes need a server (Config.ServerUrl). Ask for the full LYRA code instead."**
+Someone sent you a short code (`username | skin name`). Those are kept on a server; ask for the full `LYRA3:` code, which works anywhere.
+
+## Plugins
+
+**"Paste a raw GitHub link: https://raw.githubusercontent.com/... (or a gist's raw link)."**
+Plugins install only from raw GitHub or gist links. A `github.com/…/blob/…` page link is turned into its raw link by itself.
+
+**"Your executor can't run plugins (it has no loadstring)."**
+Plugins need `loadstring`. The rest of the script works without it.
+
+**A plugin's card shows an error.**
+The plugin failed; the message comes from the plugin. Turn it off, update it, or ask its author. Nothing else is affected.
 
 ## Auto & Cycle
 

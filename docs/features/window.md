@@ -8,16 +8,18 @@ How to move, resize, hide and bring back the Avatar Studio window, and what each
 
 | # | Part | What it does |
 | :-: | --- | --- |
-| 1 | **Header** | Drag it to move the window. |
+| 1 | **Header** | The page's name, **Quick find** and the window buttons. Drag it to move the window. |
 | 2 | **Minimize, maximize, close** | Minimize leaves only the header. Maximize fills the screen. Close **hides** the window (the script keeps running). |
-| 3 | **Side menu** | The eight [tabs](../README.md#the-tabs). |
-| 4 | **Page** | The selected tab. |
+| 3 | **Side menu** | Every [page](../README.md#the-tabs), in groups: Home; Avatars; Style; Automation; More. At the bottom, the Discord and you. |
+| 4 | **Page** | The selected page. |
 | 5 | **Status line** | The latest message. Its dot is green for success, gold for a warning, red for an error. |
 | 6 | **Resize grip** | Drag it to change the window size. The size is saved. |
 | 7 | **Floating button** | Shown while the window is hidden. Tap it to bring the window back, or drag it out of the way. |
 
 > [!NOTE]
-> The map shows the default window on a computer (820 × 600 at 100%). The real window uses the logo image and your interface size.
+> The map shows the default window on a computer (880 × 680 at 100%). The real window uses the logo image, your theme and your interface size.
+
+The window lives in the executor's hidden container when it has one (`gethui`), else in `CoreGui`, and in your `PlayerGui` only when neither can hold it. Games can't see or remove it there.
 
 ## On phones and small windows
 
@@ -25,11 +27,17 @@ The side menu changes with the width of the window:
 
 | Window width | Side menu |
 | --- | --- |
-| 760 or more | Icons and names |
-| 520 to 759 | Icons only |
-| Under 520 | Hidden. The **menu** button in the header opens it as a drawer. |
+| 820 or more | Icons, names and group titles |
+| 560 to 819 | A rail of icons; their names show when you point at them |
+| Under 560 | Hidden. The **menu** button in the header opens it as a drawer. |
 
-On screens smaller than 500 pixels the window takes the full height, and **Auto** interface size is a little smaller.
+On screens smaller than 500 pixels the window starts 560 wide and takes the full height, and **Auto** interface size is a little smaller.
+
+## Quick find
+
+The search in the header (or <kbd>Ctrl</kbd>+<kbd>K</kbd>) searches every page and every setting, card and section of the window. Type a few letters in any language the window speaks (accents and case don't matter) and pick a result: its page opens, a folded group holding it unfolds, the page scrolls to it and a ring lights it up for a few seconds. The arrow keys move, <kbd>Enter</kbd> opens and <kbd>Esc</kbd> closes.
+
+After a jump to another page, a **Back** chip at the bottom offers the way back for a few seconds. On a page scrolled far down, a round button brings it back to the top. Every page also remembers where it was scrolled to, the next time the script runs too.
 
 ## Hiding and reopening
 
@@ -61,26 +69,31 @@ When the Roblox menu shortcut reopens the window, a notification says so and off
 
 | Part | Code | What it does |
 | --- | --- | --- |
-| Building the window | [`UI.buildShell`](../../src/avatar-copier.lua#L3476-L3544) | The `ScreenGui`, header, buttons, side menu, status line, floating button and blur. |
-| Layout | [`UI.layout`](../../src/avatar-copier.lua#L3582-L3687) | Sizes everything from the screen, the interface size and the saved window size. |
-| Interface size | [`UI.scale`](../../src/avatar-copier.lua#L3576-L3581) | The `UIScale` value. |
-| Moving | [`UI.drag`](../../src/avatar-copier.lua#L3545-L3573) | Dragging the header and the floating button, kept inside the screen. |
-| Resizing | [`UI.buildResizeGrip`](../../src/avatar-copier.lua#L3717-L3763) | The grip and the "820 × 600" badge while you drag. |
-| Switching tabs | [`UI.selectTab`](../../src/avatar-copier.lua#L3901-L3911) | Shows one page and refreshes it. |
-| Show / hide | [`UI.setVisible`](../../src/avatar-copier.lua#L3843-L3900) | The flight to and from the floating button. Calling it twice does nothing. |
-| Close button | [`UI.closeHub`](../../src/avatar-copier.lua#L3806-L3824) | The lock-out checks described above. |
-| Reopen methods | [`UI.reopenMethods`](../../src/avatar-copier.lua#L3780-L3786), [`UI.canReopen`](../../src/avatar-copier.lua#L3787) | Which ways back work right now. |
-| Menu shortcut | [`UI.watchMenu`](../../src/avatar-copier.lua#L5443-L5461), [`UI.menuReopen`](../../src/avatar-copier.lua#L5431-L5442) | Counts menu open/close pairs while hidden. |
-| Blur and glass | [`UI.effects`](../../src/avatar-copier.lua#L3764-L3769) | Background blur, transparency, floating button visibility. |
-| Status line | [the status handler](../../src/avatar-copier.lua#L6097 "App.Notify=function(message,kind)") | Colours the dot and text by message kind. |
-| Notifications | [`Toast.new`](../../src/avatar-copier.lua#L2651-L2677), [`Toast:Notify`](../../src/avatar-copier.lua#L2713-L2816) | A self-contained component; its options are in [Development](../reference/development.md#toast-notifier). |
-| Dialogs | [`UI.buildModal`](../../src/avatar-copier.lua#L5234-L5243), [`UI.confirm`](../../src/avatar-copier.lua#L5245-L5260) | Title, text, Cancel and Confirm, with an optional countdown. |
+| Building the window | [`UI.buildShell`](../../src/avatar-copier.lua#L9387-L9548) | The `ScreenGui`, header, buttons, side menu, status line, floating button and blur. |
+| Where it lives | [`UI.mount`](../../src/avatar-copier.lua#L8838-L8846), [`UI.guiParents`](../../src/avatar-copier.lua#L8832-L8837) | `gethui`, then `CoreGui`, then `PlayerGui`. |
+| Quick find | [`UI.buildFind`](../../src/avatar-copier.lua#L9223-L9261), [`UI.findResults`](../../src/avatar-copier.lua#L9177-L9222), [`UI.openFind`](../../src/avatar-copier.lua#L9322-L9334) | The search over every page and setting. |
+| Jumping to a setting | [`UI.spotlight`](../../src/avatar-copier.lua#L8955-L8986) | Opens the page, unfolds, scrolls and lights the target up. |
+| Back and To the top | [`UI.buildBack`](../../src/avatar-copier.lua#L9074-L9087), [`UI.showBack`](../../src/avatar-copier.lua#L9088-L9102), [`UI.buildTop`](../../src/avatar-copier.lua#L9113-L9124) | The way back after a jump, and the button to the top of a long page. |
+| Layout | [`UI.layout`](../../src/avatar-copier.lua#L9593-L9722) | Sizes everything from the screen, the interface size and the saved window size. |
+| Interface size | [`UI.scale`](../../src/avatar-copier.lua#L9587-L9592) | The `UIScale` value. |
+| Moving | [`UI.drag`](../../src/avatar-copier.lua#L9556-L9584) | Dragging the header and the floating button, kept inside the screen. |
+| Resizing | [`UI.buildResizeGrip`](../../src/avatar-copier.lua#L9842-L9888) | The grip and the "820 × 600" badge while you drag. |
+| Switching tabs | [`UI.selectTab`](../../src/avatar-copier.lua#L10023-L10058) | Shows one page and refreshes it. |
+| Show / hide | [`UI.setVisible`](../../src/avatar-copier.lua#L9962-L10022) | The flight to and from the floating button. Calling it twice does nothing. |
+| Close button | [`UI.closeHub`](../../src/avatar-copier.lua#L9925-L9943) | The lock-out checks described above. |
+| Reopen methods | [`UI.reopenMethods`](../../src/avatar-copier.lua#L9899-L9905), [`UI.canReopen`](../../src/avatar-copier.lua#L9906) | Which ways back work right now. |
+| Menu shortcut | [`UI.watchMenu`](../../src/avatar-copier.lua#L15129-L15147), [`UI.menuReopen`](../../src/avatar-copier.lua#L15117-L15128) | Counts menu open/close pairs while hidden. |
+| Blur and glass | [`UI.effects`](../../src/avatar-copier.lua#L9834-L9841) | Background blur, transparency, floating button visibility. |
+| Status line | [the status handler](../../src/avatar-copier.lua#L22119 "App.Notify=function(message,kind)") | Colours the dot and text by message kind. |
+| Notifications | [`Toast.new`](../../src/avatar-copier.lua#L6728-L6754), [`Toast:Notify`](../../src/avatar-copier.lua#L6790-L6893) | A self-contained component; its options are in [Development](../reference/development.md#toast-notifier). |
+| Dialogs | [`UI.buildModal`](../../src/avatar-copier.lua#L13668-L13679), [`UI.confirm`](../../src/avatar-copier.lua#L13698-L13713) | Title, text, Cancel and Confirm, with an optional countdown. |
 
 ### The side menu follows the window width
 
 ```lua excerpt
-    UI.Narrow=w<520
-    local rail=not UI.Narrow and (w<760 and 60 or 196) or 0
+    UI.Narrow=w<560
+    UI.Rail=not UI.Narrow and w<820
+    local side=UI.Narrow and 0 or (UI.Rail and UI.RailW or UI.SideW)
 ```
 
 ### The menu shortcut only counts while the window is hidden
@@ -102,6 +115,7 @@ When the Roblox menu shortcut reopens the window, a notification says so and off
 | API | Used for |
 | --- | --- |
 | `ScreenGui`, `Frame`, `CanvasGroup`, `UIScale`, `UICorner`, `UIStroke`, `UIGradient` | The window itself |
+| `gethui` (executor, optional), `CoreGui` | Where the window lives |
 | `BlurEffect` in `Lighting` | The background blur |
 | `TweenService` | Every animation |
 | `GuiService.MenuOpened`, `MenuClosed` | The menu shortcut |

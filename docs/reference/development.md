@@ -16,8 +16,8 @@ tools/doclinks.py          keeps the docs' line links and code excerpts in step 
 tools/globals.txt          globals the script may use
 tools/allowed-urls.txt     URLs the script may contain
 docs/README.md             the documentation home
-docs/tabs/                 one page per tab of the window
-docs/features/             the window, hotkeys, skin sync, visual-only mode
+docs/tabs/                 one page per page of the window
+docs/features/             the window, hotkeys, server features, visual-only mode, themes and languages
 docs/reference/            architecture, lifecycle, compatibility, formats, configuration, this page
 docs/assets/               the icons, the logo and the window map used by the docs
 site/                      the website at source.lyraez.lol (plain HTML, CSS and JavaScript)
@@ -37,12 +37,12 @@ tests/run.sh path/to/luau-bin/luau
 - a syntax error (`luau-compile`);
 - a global that is not in `tools/globals.txt`, which is how a typo like `Instnace` is caught (`luau-analyze`);
 - a URL in the script that is not in `tools/allowed-urls.txt`;
-- a version mismatch between the first line of the script, the window subtitle and the newest `CHANGELOG.md` entry;
+- a version mismatch between the first line of the script, `UI.Version`, `UI.News`, `Plugins.Version` and the newest `CHANGELOG.md` entry;
 - CRLF line endings or trailing whitespace in any file;
 - anything that looks like a token or a private key;
 - a doc link or code excerpt that no longer matches the script (`tools/doclinks.py`, see [Writing docs](#writing-docs)).
 
-CI runs both on every push and pull request.
+CI runs both on every push and pull request. `luau-analyze` takes about three minutes on the whole script; the rest is quick.
 
 ### The tests
 
@@ -52,12 +52,12 @@ The mock is strict: unknown classes, properties, methods and enum items, values 
 
 - users and avatars (`Mock.Users`), the catalog (`Mock.Catalog`, `Mock.Bundles`) and the in-game catalog search, which can be made to fail with `Mock.CatalogSearchFails`;
 - R6 and R15 rigs built from a description (`Mock.buildRig`) and characters for the local player (`Mock.spawnCharacter`);
-- executor functions: files (`Mock.Files`), the clipboard, `request` (answered by `Mock.RequestHandler` and logged in `Mock.Requests`) and `game:HttpGet` (`Mock.HttpGet`);
+- executor functions: files (`Mock.Files`), the clipboard, `request` (answered by `Mock.RequestHandler` and logged in `Mock.Requests`) and `game:HttpGet` (`Mock.HttpGet`). `tests/run.sh` points `Config.ServerUrl` at `https://sync.test` so the scenario can check skin sync against a fake server;
 - input with `Mock.click`, `Mock.key`, `Mock.type`, and frames with `Mock.frame`.
 
 A part with the `MockRejectApplyMesh` attribute refuses `ApplyMesh`, like the replicated parts some games use.
 
-The scenario covers the window and every tab, settings and their saving, profile search and preview, skins (codec, share codes, old JSON, refused input), the shop, the cycle order, hotkeys, skin sync, applying avatars to R15, R6, headless and mesh-refusing characters while keeping the game's objects, respawns, item recovery, saved data on start and cleanup.
+The scenario covers the window and every page, settings and their saving, profile search and preview, skins (codec, share codes, old JSON, refused input), the shop and its emote slot picker, the cycle order, hotkeys, skin sync against a fake server, applying avatars to R15, R6, headless and mesh-refusing characters while keeping the game's objects, respawns, item recovery, saved data on start and cleanup.
 
 The mock is not an engine. There is no rendering, physics, replication, animation playback or layout beyond sizes and positions, and `ApplyMesh` and `AddAccessory` are simplified. A change that touches characters still needs a try in real games (see below). Add a `check(...)` for new behaviour; when a step is expected to log a warning, consume it with `expectWarning(text)` so the run doesn't fail on it.
 
@@ -69,25 +69,27 @@ The tests can't tell how a game reacts. Before a release, try at least:
 - a round-based game that removes accessories or uses stand-ins;
 - a game with weapons or tags on the character (MM2 is a good one);
 - Evade, for visual-only mode;
-- a phone, for the layout and the reopen methods.
+- a phone, for the layout and the reopen methods;
+- a few of the [languages](../features/themes-and-languages.md), when the change adds text the player sees.
 
 ## Where to change things
 
 | To change | Look at |
 | --- | --- |
-| A startup option or hotkey | [`Config`](../../src/avatar-copier.lua#L8-L26) at the top ([Configuration](configuration.md)) |
-| A setting | Its default in [`Store.Settings`](../../src/avatar-copier.lua#L1244-L1246), its switch in [`UI.buildSettings`](../../src/avatar-copier.lua#L4762-L4807) ([`UI.toggle`](../../src/avatar-copier.lua#L4705-L4718)), and [Settings](../tabs/settings.md) |
-| A setting range | [`Store.SettingRanges`](../../src/avatar-copier.lua#L1248) or [`Store.AutoRanges`](../../src/avatar-copier.lua#L1257), and the stepper values in [`UI.buildSettings`](../../src/avatar-copier.lua#L4762-L4807) / [`UI.buildAuto`](../../src/avatar-copier.lua#L4885-L4959) |
-| A tab | A `UI.build<Name>` function, the tab list in [`UI.buildShell`](../../src/avatar-copier.lua#L3476-L3544) and [`UI.layout`](../../src/avatar-copier.lua#L3582-L3687), and [`UI.selectTab`](../../src/avatar-copier.lua#L3901-L3911) if it renders on open |
-| Catalog item types and filters | [`Catalog.Types`](../../src/avatar-copier.lua#L1834-L1874), [`Catalog.Filters`](../../src/avatar-copier.lua#L1881), [`Catalog.Categories`](../../src/avatar-copier.lua#L1882-L1895), [`Catalog.Subs`](../../src/avatar-copier.lua#L1896-L1899) |
-| What a saved skin records | [`Visual.schemas`](../../src/avatar-copier.lua#L821-L831) and [`Visual.effects`](../../src/avatar-copier.lua#L833-L851) (each class with its fields and value kinds), and the limits in [`Visual.validate`](../../src/avatar-copier.lua#L977-L1012) |
-| How an avatar is applied | [`App.applySnapshot`](../../src/avatar-copier.lua#L1654-L1801) and [`Appearance.apply`](../../src/avatar-copier.lua#L508-L571) |
-| Status messages | [`App.report`](../../src/avatar-copier.lua#L1434)`(message, kind)` with `info`, `success`, `warning`, `error` or `loading` |
-| Toasts | [`App.toast`](../../src/avatar-copier.lua#L1436)`(spec)` (respects **Show notifications**), see below |
-| The skin sync server | `Config.SyncUrl`; the protocol is in [Data formats](data-formats.md#skin-sync-protocol) |
-| The icons or the logo | [`UI.IconData`](../../src/avatar-copier.lua#L2851-L3074) / [`UI.LogoData`](../../src/avatar-copier.lua#L3077-L3220) (base64 PNG) and [`UI.IconBytes`](../../src/avatar-copier.lua#L2850) / [`UI.LogoBytes`](../../src/avatar-copier.lua#L3076) (the decoded size, which is checked). The icon sheet is a grid of 64 px cells, 8 per row, in the order of [`UI.IconNames`](../../src/avatar-copier.lua#L2839-L2840) |
+| A startup option or hotkey | [`Config`](../../src/avatar-copier.lua#L8-L23) at the top ([Configuration](configuration.md)) |
+| A setting | Its default in [`Store.Settings`](../../src/avatar-copier.lua#L2549-L2556), its switch in [`UI.buildSettings`](../../src/avatar-copier.lua#L13129-L13236) ([`UI.toggle`](../../src/avatar-copier.lua#L13052-L13082)), and [Settings](../tabs/settings.md) |
+| A setting range | [`Store.SettingRanges`](../../src/avatar-copier.lua#L2557) or [`Store.AutoRanges`](../../src/avatar-copier.lua#L2571), and the stepper values in [`UI.buildSettings`](../../src/avatar-copier.lua#L13129-L13236) / [`UI.buildAuto`](../../src/avatar-copier.lua#L13321-L13395) |
+| A page | A `UI.build<Name>` function, its entry in [`UI.TabInfo`](../../src/avatar-copier.lua#L8848-L8860), `UI.NavGroups` and `UI.NavOrder`, the build list in the start-up code, and [`UI.selectTab`](../../src/avatar-copier.lua#L10023-L10058) if it renders on open |
+| Catalog item types and filters | [`Catalog.Types`](../../src/avatar-copier.lua#L5009-L5054), [`Catalog.Filters`](../../src/avatar-copier.lua#L5060), [`Catalog.Categories`](../../src/avatar-copier.lua#L5061-L5076), [`Catalog.Subs`](../../src/avatar-copier.lua#L5077-L5080) |
+| What a saved skin records | [`Visual.schemas`](../../src/avatar-copier.lua#L1753-L1763) and [`Visual.effects`](../../src/avatar-copier.lua#L1765-L1786) (each class with its fields and value kinds), and the limits in [`Visual.validate`](../../src/avatar-copier.lua#L1944-L1995) |
+| How an avatar is applied | [`App.applySnapshot`](../../src/avatar-copier.lua#L4851-L4860) and [`Appearance.apply`](../../src/avatar-copier.lua#L1137-L1263) |
+| Status messages | [`App.report`](../../src/avatar-copier.lua#L2926-L2929)`(message, kind)` with `info`, `success`, `warning`, `error` or `loading` |
+| Toasts | [`App.toast`](../../src/avatar-copier.lua#L2931)`(spec)` (respects **Show notifications**), see below |
+| The server features | `Config.ServerUrl`; the protocol is in [Data formats](data-formats.md#server-protocol) |
+| A translation | A line of `Lang.Data` at the end of the script ([Themes and languages](../features/themes-and-languages.md#adding-or-fixing-a-translation)). A new text the player sees needs a line there, with all six columns. |
+| The icons or the logo | [`UI.IconData`](../../src/avatar-copier.lua#L7012-L7588) / [`UI.LogoData`](../../src/avatar-copier.lua#L7591-L7734) (base64 PNG) and [`UI.IconBytes`](../../src/avatar-copier.lua#L7011) / [`UI.LogoBytes`](../../src/avatar-copier.lua#L7590) (the decoded size, which is checked). The icon sheet is a grid of 64 px cells, 8 per row, in the order of [`UI.IconNames`](../../src/avatar-copier.lua#L6994-L6997) |
 
-When a new setting or saved field is added, give it a default so older files still load, and keep the type checks in [`Store.load`](../../src/avatar-copier.lua#L1350-L1410). `Store.load` opens any file with a `Version` above 4 read-only, so only raise the version for a change older builds can't read, and add the migration in the same change.
+When a new setting or saved field is added, give it a default so older files still load, and keep the type checks in [`Store.load`](../../src/avatar-copier.lua#L2716-L2802). `Store.load` opens any file with a `Version` above 4 read-only, so only raise the version for a change older builds can't read, and add the migration in the same change.
 
 ## Parts that need care
 
@@ -103,18 +105,18 @@ When a new setting or saved field is added, give it a default so older files sti
 
 ## Legacy code
 
-Version 25.0.1 of this repository removed the code nothing called anymore: an older apply path that replaced body parts (`Appearance.capture`, `Appearance.restore`), camera, dummy and tool-protection helpers, the name tag restore chain, and the `Config` keys `DoorsCameraFix`, `SpoofGameEvents` and `RestoreYourTagAfterRespawn`. A syntax-tree comparison confirmed that every statement left in the script is unchanged.
+Version 25.0.1 of this repository removed the code nothing called anymore: an older apply path that replaced body parts (`Appearance.capture`, `Appearance.restore`), camera, dummy and tool-protection helpers, the name tag restore chain, and the `Config` keys `DoorsCameraFix`, `SpoofGameEvents` and `RestoreYourTagAfterRespawn`. Version 28.1.0 removed the same pieces again from the newer script, plus the free camera and left-hand copy keys (gone since 26.0.1) and the pages and logs that only the author's test builds used.
 
 A few old pieces stay, because live code still reaches them:
 
-- [`F.ensureOriginalTagsScanned`](../../src/avatar-copier.lua#L687) and [`F.scanYourOriginalTags`](../../src/avatar-copier.lua#L686) run on every apply. They keep copies of the name tags on your head, which nothing reads now, but they also set `Archivable` on those tags. Removing them would change what happens to the game's objects, so they were kept.
-- The [first `_G.Copier_ToolsGiverToggle`](../../src/avatar-copier.lua#L202 "_G.Copier_ToolsGiverToggle = function() if not IsAlive()") and [`F.showToolsGUI`](../../src/avatar-copier.lua#L204). A second definition further down replaces the toggle, but the <kbd>L</kbd> key can reach the first one while the script is still loading.
-- The camera lock loop, [`F.unlockCamera`](../../src/avatar-copier.lua#L661) and [`F.resumeCamScripts`](../../src/avatar-copier.lua#L660). Nothing locks the camera or suspends camera scripts anymore, so they do nothing, but `App.applySnapshot` and `cleanup` call them.
+- [`F.ensureOriginalTagsScanned`](../../src/avatar-copier.lua#L1474) and [`F.scanYourOriginalTags`](../../src/avatar-copier.lua#L1473) run on every apply. They keep copies of the name tags on your head, which nothing reads now, but they also set `Archivable` on those tags. Removing them would change what happens to the game's objects, so they were kept.
+- The [first `_G.Copier_ToolsGiverToggle`](../../src/avatar-copier.lua#L297 "_G.Copier_ToolsGiverToggle = function() if not IsAlive()") and [`F.showToolsGUI`](../../src/avatar-copier.lua#L299). A second definition further down replaces the toggle, but the <kbd>L</kbd> key can reach the first one while the script is still loading.
+- The camera lock loop, [`F.unlockCamera`](../../src/avatar-copier.lua#L1463) and [`F.resumeCamScripts`](../../src/avatar-copier.lua#L1462). Nothing locks the camera or suspends camera scripts anymore, so they do nothing, but `App.applySnapshot` and `cleanup` call them.
 - `S_SafeTools`, which `App.applySnapshot` clears but nothing fills, and the `_G` leftovers listed in [Architecture](architecture.md#globals-and-names).
 
 ## Toast notifier
 
-[`Toast`](../../src/avatar-copier.lua#L2638) only needs TweenService, TextService and the instances it creates, so the block can be reused elsewhere ([`Toast.new`](../../src/avatar-copier.lua#L2651-L2677), [`Toast:Notify`](../../src/avatar-copier.lua#L2713-L2816)).
+[`Toast`](../../src/avatar-copier.lua#L6715) only needs TweenService, TextService and the instances it creates, so the block can be reused elsewhere ([`Toast.new`](../../src/avatar-copier.lua#L6728-L6754), [`Toast:Notify`](../../src/avatar-copier.lua#L6790-L6893)).
 
 ```lua
 local notifier = Toast.new({
@@ -164,7 +166,7 @@ A link into `src/avatar-copier.lua` must say what it points at, so `tools/doclin
 ```
 
 - **A name in backticks** links the whole definition. It must be a top-level name: `Name`, `Table.field`, `Table:method` or a local function.
-- **A title** (the text in quotes) links the one line of the script that contains it, or the whole statement when that line starts a top-level statement. The title must be on exactly one line.
+- **A title** (the text in quotes) links the one line of the script that contains it, or the whole statement when that line starts a top-level statement. The title must be on exactly one line, not counting the translation table (`Lang.Data`), which repeats every English text.
 
 Leave the line numbers out (or wrong) when you write a link and run:
 
@@ -180,7 +182,7 @@ A block that starts with ` ```lua excerpt ` must be copied from the script: each
 
 ### Pictures
 
-`docs/assets/icons/*.png` are the tab icons from the script's own icon sheet ([Lucide](https://lucide.dev), ISC), drawn on a purple badge so they show on light and dark pages. `docs/assets/window.svg` is a map of the default window, drawn from the sizes in [`UI.buildShell`](../../src/avatar-copier.lua#L3476-L3544), [`UI.layout`](../../src/avatar-copier.lua#L3582-L3687) and [`UI.buildAvatar`](../../src/avatar-copier.lua#L3913-L3971).
+`docs/assets/icons/*.png` are the tab icons from the script's own icon sheet ([Lucide](https://lucide.dev), ISC), drawn on a purple badge so they show on light and dark pages. `docs/assets/window.svg` is a map of the default window, drawn from the sizes in [`UI.buildShell`](../../src/avatar-copier.lua#L9387-L9548), [`UI.layout`](../../src/avatar-copier.lua#L9593-L9722) and [`UI.buildAvatar`](../../src/avatar-copier.lua#L10576-L10655).
 
 ## The website
 

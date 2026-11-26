@@ -22,20 +22,23 @@ Avatar Copier (the window is called **Avatar Studio**) is a Roblox client script
 
 ## Features
 
-Each tab of the window has its own page in the docs, with step-by-step use and links into the code.
+Each page of the window has its own page in the docs, with step-by-step use and links into the code.
 
-| | Tab | What you can do |
+| | Page | What you can do |
 | :-: | --- | --- |
-| <img src="docs/assets/icons/copy-avatar.png" width="28" alt=""> | [Copy Avatar](docs/tabs/copy-avatar.md) | Search by username, `@username` or user ID, turn the 3D preview, apply. A timeline of every look, Undo and Restore. |
+| <img src="docs/assets/icons/home.png" width="28" alt=""> | [Home](docs/tabs/home.md) | You, this server and this session at a glance, what's new in this version, the players here and a guide for a first copy. |
+| <img src="docs/assets/icons/copy-avatar.png" width="28" alt=""> | [Copy Avatar](docs/tabs/copy-avatar.md) | Search by username, `@username` or user ID (with suggestions as you type), turn the 3D preview, apply. A timeline of every look, Undo and Restore. |
 | <img src="docs/assets/icons/server.png" width="28" alt=""> | [Server](docs/tabs/server.md) | Wear or preview anyone in your server with one tap. |
 | <img src="docs/assets/icons/favorites-recent.png" width="28" alt=""> | [Favorites & Recent](docs/tabs/favorites-recent.md) | Up to 200 starred profiles and your last 30 searches. |
-| <img src="docs/assets/icons/saved-skins.png" width="28" alt=""> | [Saved Skins](docs/tabs/saved-skins.md) | Save what you wear (body, accessories, clothes, effects), wear it in any game, share it as a `LYRA3:` code. |
-| <img src="docs/assets/icons/roblox-shop.png" width="28" alt=""> | [Roblox Shop](docs/tabs/roblox-shop.md) | Search the catalog, filter and sort, open bundles part by part, add or remove items on the avatar you wear. |
+| <img src="docs/assets/icons/saved-skins.png" width="28" alt=""> | [Saved Skins](docs/tabs/saved-skins.md) | Save what you wear (body, accessories, clothes, effects), wear it in any game, share one or several as a `LYRA3:` code. |
+| <img src="docs/assets/icons/roblox-shop.png" width="28" alt=""> | [Roblox Shop](docs/tabs/roblox-shop.md) | Search the catalog, open bundles part by part, add or remove items, gear and backgrounds, get ideas from the players around you, and save emote wheels. |
+| <img src="docs/assets/icons/customize.png" width="28" alt=""> | [Customize](docs/tabs/customize.md) | Skin tone, body size, move, turn, resize or fade single items, and the order of clothing layers. |
 | <img src="docs/assets/icons/auto-cycle.png" width="28" alt=""> | [Auto & Cycle](docs/tabs/auto-cycle.md) | An avatar when the script starts (one per game if you want), and a new one on death, respawn or a timer. |
-| <img src="docs/assets/icons/settings.png" width="28" alt=""> | [Settings](docs/tabs/settings.md) | Interface size, persistence, visual-only mode, effects and the ways to reopen the window. |
+| <img src="docs/assets/icons/plugins.png" width="28" alt=""> | [Plugins](docs/tabs/plugins.md) | Extra tools made by Lyra or by other players, such as Lyra Tools (anti-fling, anti-AFK, FPS boost, server hop). |
+| <img src="docs/assets/icons/settings.png" width="28" alt=""> | [Settings](docs/tabs/settings.md) | Language, theme, font and text size, the name and badge on your screen, visual-only mode and the ways to reopen the window. |
 | <img src="docs/assets/icons/creator.png" width="28" alt=""> | [Creator](docs/tabs/creator.md) | The author's Discord and GitHub. |
 
-Also: the avatar comes back after a respawn, items a round-based game removes are put back, a [visual-only mode](docs/features/visual-only.md) for games that break when the character changes, and [hotkeys](docs/features/hotkeys-and-chat.md) for a free camera, a left-hand tool copy, ToolsGiver and hiding the game's interface.
+Also: the avatar comes back after a respawn, items a round-based game removes are put back, the game's uniforms and items can stay on under the copied avatar, your pictures in the Roblox menu and the game's copies of you show the avatar you wear, a [visual-only mode](docs/features/visual-only.md) for games that break when the character changes, six [languages](docs/features/themes-and-languages.md), and [hotkeys](docs/features/hotkeys-and-chat.md) for ToolsGiver and hiding the game's interface.
 
 ## Quick start
 
@@ -58,22 +61,27 @@ Running the script again closes the previous copy first. The full walkthrough, w
 | Open and close the Roblox menu 3 times within 5 s | Show the hidden window (can be turned off) |
 | `/e copier`, `/e hub`, `/copier`, `/hub` in chat | Show the window |
 | `/e next`, `/e prev`, `/e cycle` in chat | Next or previous avatar in the cycle, turn the cycle on or off |
-| <kbd>V</kbd> / <kbd>R</kbd> / <kbd>L</kbd> / <kbd>K</kbd> | Free camera / left-hand tool copy / ToolsGiver / hide the game's interface |
+| <kbd>Ctrl</kbd>+<kbd>K</kbd> | Quick find: search every page and setting |
+| <kbd>L</kbd> / <kbd>K</kbd> | ToolsGiver / hide the game's interface |
 
 ## Requirements
 
 - A Roblox executor that can run a client-side Luau script. Third-party executors are against the Roblox Terms of Use; use them at your own risk.
-- Optional executor functions (`readfile`/`writefile`, `getcustomasset`, `setclipboard`, `request`, `firetouchinterest`). Without them the script still runs and only the related feature is off. See [Getting started](docs/getting-started.md#what-you-need).
+- Optional executor functions (`readfile`/`writefile`, `getcustomasset`, `setclipboard`, `request`, `queue_on_teleport`, `loadstring` for plugins, `firetouchinterest`). Without them the script still runs and only the related feature is off. See [Getting started](docs/getting-started.md#what-you-need).
 
 ## Privacy and network
 
 The script doesn't collect analytics. Besides Roblox's own services (profiles, avatars, catalog, chat), it can make these requests:
 
+- **User suggestions**: while you type a name in Copy Avatar, it asks `users.roblox.com` for matching users.
 - **Catalog fallback**: when the in-game catalog search is unavailable, the shop searches `catalog.roblox.com` instead.
 - **Creator photo**: the first time you open the Creator tab it downloads `github.com/lyraEz.png` and caches it.
-- **Skin sync**: off in this repository. `Config.SyncUrl` is empty, so nothing is sent. If you set a server address, the script shares the skin you wear with that server for your current Roblox server; see [Skin sync](docs/features/skin-sync.md) for exactly what is sent.
+- **Discord member count**: Home reads the member and online counts of the author's Discord invite from Discord's public API, once per run.
+- **Plugins**: only when you install one, its file is downloaded from the GitHub link you give, and again when you tap **Update** (Lyra Tools 1.0.1 and older also update themselves once). Nothing is downloaded or run until you install a plugin.
+- **Run again after a teleport**: off by default. When you turn it on, the next server downloads `src/avatar-copier.lua` from this repository.
+- **Server features** (skin sync, shared names, short share codes, Community, Chat, presence): off in this repository. `Config.ServerUrl` is empty, so nothing is sent. If you set a server address, the script shares the skin you wear and your user ID with that server; see [Server features](docs/features/server.md) for exactly what is sent.
 
-Saved data stays on your device, in the executor's workspace folder: `Copier_SavedProfiles.json` and its `.bak` backup, plus the cached images `LyraAvatarStudio_icons_v14_7.png`, `LyraAvatarStudio_logo_v15.png` and `LyraAvatarStudio_github_lyraEz.png`.
+Saved data stays on your device, in the executor's workspace folder: `Copier_SavedProfiles.json` and its `.bak` backup, a few small files for the last avatar, the Auto-load copy and the window's scroll positions, installed plugins in `Avatar-copier plugins`, and cached images. The full list is in [Data formats](docs/reference/data-formats.md#other-files).
 
 ## Limitations
 
@@ -90,7 +98,7 @@ tools/check.sh path/to/luau-bin      # syntax, globals, URLs, versions, credenti
 tests/run.sh path/to/luau-bin/luau   # runs the script against a stand-in of the Roblox API
 ```
 
-Both need the [Luau](https://github.com/luau-lang/luau/releases) command-line tools (CI uses 0.741) and Python 3. The tests don't replace trying a change in a real game. See [Development](docs/reference/development.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+Both need the [Luau](https://github.com/luau-lang/luau/releases) command-line tools (CI uses 0.741) and Python 3. The checks take about three minutes, mostly `luau-analyze`. The tests don't replace trying a change in a real game. See [Development](docs/reference/development.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

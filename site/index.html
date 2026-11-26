@@ -90,7 +90,7 @@
     <div class="stage reveal" aria-hidden="true">
       <div class="stage-glow" data-depth="-0.6"></div>
       <div class="stage-window" data-depth="0.25">
-        <img src="assets/window.svg" alt="" width="860" height="640" decoding="async">
+        <img src="assets/window.svg" alt="" width="920" height="720" decoding="async">
       </div>
       <div class="float float-toast" data-depth="1.1">
         <span class="float-dot ok"></span>
@@ -106,7 +106,7 @@
 
   <div class="wrap">
     <ul class="facts reveal">
-      <li><strong>8</strong><span data-i18n="facts.tabs">tabs in one window</span></li>
+      <li><strong>11</strong><span data-i18n="facts.tabs">pages in one window</span></li>
       <li><strong>100</strong><span data-i18n="facts.skins">saved skins</span></li>
       <li><strong>50</strong><span data-i18n="facts.cycle">avatars in a cycle</span></li>
       <li><strong>R6 + R15</strong><span data-i18n="facts.rigs">PC and phone</span></li>
@@ -118,11 +118,26 @@
   <div class="wrap">
     <header class="section-head reveal">
       <p class="eyebrow" data-i18n="features.eyebrow">Everything in one window</p>
-      <h2 id="features-title" data-i18n="features.title">Eight tabs, zero confusion</h2>
-      <p data-i18n="features.lead">Each tab does one thing. Tap a card to see how to use it.</p>
+      <h2 id="features-title" data-i18n="features.title">Eleven pages, zero confusion</h2>
+      <p data-i18n="features.lead">Each page does one thing. Tap a card to see how to use it.</p>
     </header>
 
     <div class="cards">
+      <article class="card reveal">
+        <button class="card-toggle" type="button" aria-expanded="false" aria-controls="f0">
+          <img src="assets/icons/home.png" alt="" width="48" height="48">
+          <span class="card-text"><strong data-i18n="f0.title">Home</strong><span data-i18n="f0.short">Your hub at a glance.</span></span>
+          <i class="glyph g-chevron-down chevron" aria-hidden="true"></i>
+        </button>
+        <div class="card-more" id="f0"><div>
+          <ol>
+            <li data-i18n="f0.a">See this server, your session and what's new.</li>
+            <li data-i18n="f0.b">Wear anyone around you with one tap.</li>
+            <li data-i18n="f0.c"><strong>Quick find</strong> takes you to any setting.</li>
+          </ol>
+        </div></div>
+      </article>
+
       <article class="card reveal">
         <button class="card-toggle" type="button" aria-expanded="false" aria-controls="f1">
           <img src="assets/icons/copy-avatar.png" alt="" width="48" height="48">
@@ -192,8 +207,23 @@
         <div class="card-more" id="f5"><div>
           <ol>
             <li data-i18n="f5.a">Search by name, item ID or catalog link.</li>
-            <li data-i18n="f5.b">Filter hair, heads, clothes, emotes and more.</li>
+            <li data-i18n="f5.b">Filter hair, heads, clothes, emotes, gear and more.</li>
             <li data-i18n="f5.c"><strong>Add</strong> or <strong>Remove</strong> items. Nothing is bought.</li>
+          </ol>
+        </div></div>
+      </article>
+
+      <article class="card reveal">
+        <button class="card-toggle" type="button" aria-expanded="false" aria-controls="f9">
+          <img src="assets/icons/customize.png" alt="" width="48" height="48">
+          <span class="card-text"><strong data-i18n="f9.title">Customize</strong><span data-i18n="f9.short">Fine-tune what you wear.</span></span>
+          <i class="glyph g-chevron-down chevron" aria-hidden="true"></i>
+        </button>
+        <div class="card-more" id="f9"><div>
+          <ol>
+            <li data-i18n="f9.a">Change the skin tone and the body size.</li>
+            <li data-i18n="f9.b">Move, turn, resize or fade single items.</li>
+            <li data-i18n="f9.c">Save the result as a new skin.</li>
           </ol>
         </div></div>
       </article>
@@ -214,6 +244,21 @@
       </article>
 
       <article class="card reveal">
+        <button class="card-toggle" type="button" aria-expanded="false" aria-controls="f10">
+          <img src="assets/icons/plugins.png" alt="" width="48" height="48">
+          <span class="card-text"><strong data-i18n="f10.title">Plugins</strong><span data-i18n="f10.short">Extra tools for your games.</span></span>
+          <i class="glyph g-chevron-down chevron" aria-hidden="true"></i>
+        </button>
+        <div class="card-more" id="f10"><div>
+          <ol>
+            <li data-i18n="f10.a">Install Lyra Tools with one tap.</li>
+            <li data-i18n="f10.b">Or paste the GitHub link of a plugin you trust.</li>
+            <li data-i18n="f10.c">Turn each one on or off.</li>
+          </ol>
+        </div></div>
+      </article>
+
+      <article class="card reveal">
         <button class="card-toggle" type="button" aria-expanded="false" aria-controls="f7">
           <img src="assets/icons/settings.png" alt="" width="48" height="48">
           <span class="card-text"><strong data-i18n="f7.title">Settings</strong><span data-i18n="f7.short">Good defaults, change only what you want.</span></span>
@@ -221,7 +266,7 @@
         </button>
         <div class="card-more" id="f7"><div>
           <ol>
-            <li data-i18n="f7.a">Make the window bigger or smaller.</li>
+            <li data-i18n="f7.a">Pick a language, a theme and the window size.</li>
             <li data-i18n="f7.b">Keep your avatar after respawns and new rounds.</li>
             <li data-i18n="f7.c">Choose how to reopen the window when it is hidden.</li>
           </ol>
@@ -248,7 +293,7 @@
       <li><i class="glyph g-refresh-cw" aria-hidden="true"></i><span data-i18n="chip.respawn">Keeps your avatar after respawn</span></li>
       <li><i class="glyph g-repeat" aria-hidden="true"></i><span data-i18n="chip.rounds">Puts back items the game removes</span></li>
       <li><i class="glyph g-eye-off" aria-hidden="true"></i><span data-i18n="chip.visual">Visual-only mode for tricky games</span></li>
-      <li><i class="glyph g-gamepad-2" aria-hidden="true"></i><span data-i18n="chip.hotkeys">Free camera and hotkeys</span></li>
+      <li><i class="glyph g-gamepad-2" aria-hidden="true"></i><span data-i18n="chip.hotkeys">Six languages and hotkeys</span></li>
       <li><i class="glyph g-undo-2" aria-hidden="true"></i><span data-i18n="chip.undo">Undo anything</span></li>
     </ul>
   </div>

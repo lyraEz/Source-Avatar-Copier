@@ -32,6 +32,8 @@ Next time you run the script, that avatar goes on by itself.
 | **Delay before loading** | 2 s | Waits 0 to 30 s after you spawn, for games that change your look on spawn. |
 | "Last applied: …" | | The avatar the **Last applied** source would use. |
 
+The avatar a profile last gave is kept in `Copier_AutoLoadCache.json`, so the next run builds it at once, before the window opens, while the profile is asked again in the background. When Roblox answers with a changed avatar, that one replaces the kept copy. With **Hide my avatar until the copy is on** (Settings), your own avatar stays hidden on your screen until the loaded one is on.
+
 > [!NOTE]
 > Auto-load is skipped when `Config.TargetUsername` is set at the top of the script (see [Configuration](../reference/configuration.md)).
 
@@ -98,18 +100,19 @@ Because the next avatar loads **during** the respawn timer, it is ready when the
 
 | Part | Code | What it does |
 | --- | --- | --- |
-| The page | [`UI.buildAuto`](../../src/avatar-copier.lua#L4885-L4959) | Every card, toggle, dropdown and button on this tab. |
-| Redrawing | [`UI.renderAuto`](../../src/avatar-copier.lua#L5138-L5152), [`UI.autoStatus`](../../src/avatar-copier.lua#L5111-L5137) | The list, the labels and the live status (updated every second). |
-| Auto-load | [`Auto.boot`](../../src/avatar-copier.lua#L2559-L2587) | Waits for your character, its appearance and the delay, then applies. |
-| Which avatar | [`Auto.startEntry`](../../src/avatar-copier.lua#L2540-L2558) | This game's avatar first, then the chosen source. |
-| Next in the list | [`Auto.pick`](../../src/avatar-copier.lua#L2383-L2413) | In order, shuffle, random, ping-pong and the end-of-list action. |
-| Loading it | [`Auto.prepare`](../../src/avatar-copier.lua#L2415-L2432), [`Auto.resolve`](../../src/avatar-copier.lua#L2371-L2381) | Tries up to 5 entries, skipping ones that can't load. |
-| Deaths | [`Auto.watch`](../../src/avatar-copier.lua#L2513-L2522), [`Auto.count`](../../src/avatar-copier.lua#L2473-L2488) | Counts deaths and starts loading the next avatar. |
-| Respawn | [`Auto.onRespawn`](../../src/avatar-copier.lua#L2490-L2512) | Applies the prepared avatar to the new character. |
-| Timer | [`Auto.startTimer`](../../src/avatar-copier.lua#L2523-L2538) | Checks once per second. |
-| Switch now | [`Auto.switchNow`](../../src/avatar-copier.lua#L2441-L2455) | Previous, Next, Wear and the chat commands. |
-| Reordering | [`UI.startCycleDrag`](../../src/avatar-copier.lua#L5041-L5087), [`Auto.move`](../../src/avatar-copier.lua#L2456-L2466) | The drag line and moving the entry (the current position follows). |
-| List entries | [`Auto.entryFrom`](../../src/avatar-copier.lua#L2346-L2353), [`Store.entry`](../../src/avatar-copier.lua#L1258-L1270) | A profile is stored as id and names, a skin as its key. Never the avatar itself. |
+| The page | [`UI.buildAuto`](../../src/avatar-copier.lua#L13321-L13395) | Every card, toggle, dropdown and button on this tab. |
+| Redrawing | [`UI.renderAuto`](../../src/avatar-copier.lua#L13572-L13586), [`UI.autoStatus`](../../src/avatar-copier.lua#L13545-L13571) | The list, the labels and the live status (updated every second). |
+| Auto-load | [`Auto.prefetch`](../../src/avatar-copier.lua#L6522-L6572), [`Auto.boot`](../../src/avatar-copier.lua#L6573-L6627) | Reads the kept copy and builds it early, waits for your character, its appearance and the delay, then applies. |
+| The kept copy | [`Auto.readCache`](../../src/avatar-copier.lua#L6504-L6512), [`Auto.writeCache`](../../src/avatar-copier.lua#L6513-L6517) | `Copier_AutoLoadCache.json`. |
+| Which avatar | [`Auto.startEntry`](../../src/avatar-copier.lua#L6478-L6496) | This game's avatar first, then the chosen source. |
+| Next in the list | [`Auto.pick`](../../src/avatar-copier.lua#L6313-L6343) | In order, shuffle, random, ping-pong and the end-of-list action. |
+| Loading it | [`Auto.prepare`](../../src/avatar-copier.lua#L6345-L6362), [`Auto.resolve`](../../src/avatar-copier.lua#L6301-L6311) | Tries up to 5 entries, skipping ones that can't load. |
+| Deaths | [`Auto.watch`](../../src/avatar-copier.lua#L6450-L6459), [`Auto.count`](../../src/avatar-copier.lua#L6403-L6418) | Counts deaths and starts loading the next avatar. |
+| Respawn | [`Auto.onRespawn`](../../src/avatar-copier.lua#L6420-L6449) | Applies the prepared avatar to the new character. |
+| Timer | [`Auto.startTimer`](../../src/avatar-copier.lua#L6460-L6476) | Checks once per second. |
+| Switch now | [`Auto.switchNow`](../../src/avatar-copier.lua#L6371-L6385) | Previous, Next, Wear and the chat commands. |
+| Reordering | [`UI.startCycleDrag`](../../src/avatar-copier.lua#L13475-L13521), [`Auto.move`](../../src/avatar-copier.lua#L6386-L6396) | The drag line and moving the entry (the current position follows). |
+| List entries | [`Auto.entryFrom`](../../src/avatar-copier.lua#L6276-L6283), [`Store.entry`](../../src/avatar-copier.lua#L2572-L2584) | A profile is stored as id and names, a skin as its key. Never the avatar itself. |
 
 ### Shuffle: everyone once, then a new round
 
@@ -166,4 +169,4 @@ function Auto.startEntry()
 
 | ← Previous | Up | Next → |
 | :--- | :---: | ---: |
-| [Roblox Shop](roblox-shop.md) | [All docs](../README.md) | [Settings](settings.md) |
+| [Customize](customize.md) | [All docs](../README.md) | [Plugins](plugins.md) |

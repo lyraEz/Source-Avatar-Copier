@@ -6,11 +6,11 @@ What the script does with different rigs, custom characters, game objects and ex
 
 ## Detecting the rig
 
-[`F.getTrueRigType`](../../src/avatar-copier.lua#L206) looks at the parts, not only at `Humanoid.RigType`, because some games set the property wrong: a character with an `UpperTorso` is R15, one with a `Torso` is R6, and only a character with neither falls back to `Humanoid.RigType`. The avatar model is always built for the rig that was detected, so an R15 avatar is rebuilt as R6 on an R6 character, and the 3D preview uses the same rig.
+[`F.getTrueRigType`](../../src/avatar-copier.lua#L301) looks at the parts, not only at `Humanoid.RigType`, because some games set the property wrong: a character with an `UpperTorso` is R15, one with a `Torso` is R6, and only a character with neither falls back to `Humanoid.RigType`. The avatar model is always built for the rig that was detected, so an R15 avatar is rebuilt as R6 on an R6 character, and the 3D preview uses the same rig.
 
 ## R15
 
-The full avatar applies: meshes, sizes, joint offsets, scale values, accessories, layered and classic clothing and body colours. Characters built with `AnimationConstraint`s instead of `Motor6D`s are handled the same way; [`Rig.links`](../../src/avatar-copier.lua#L44-L63) reads both.
+The full avatar applies: meshes, sizes, joint offsets, scale values, accessories, layered and classic clothing and body colours. Characters built with `AnimationConstraint`s instead of `Motor6D`s are handled the same way; [`Rig.links`](../../src/avatar-copier.lua#L42-L61) reads both.
 
 The hip height is copied only when every leg part took the new size. A hip height taller than the real legs makes the character hover and lets it jump again in mid-air, which happened in games that keep their own legs.
 
@@ -26,17 +26,17 @@ Many games ship characters with missing or extra parts. The script applies to ev
 - Only when the character has none of the expected parts does it stop with "This game's character has none of the expected body parts (...)."
 - If a body part is no longer jointed to the root, the character is already broken and the script stops with "The character rig is already disconnected. Respawn or rejoin before applying another avatar."
 
-Accessories are attached with `Humanoid:AddAccessory` ([`Appearance.attach`](../../src/avatar-copier.lua#L286-L335)). When that doesn't connect them, the script welds the handle's attachment to the body attachment with the same name, and an accessory with no attachment at all goes on top of the head. An accessory that still can't be connected is skipped.
+Accessories are attached with `Humanoid:AddAccessory` ([`Appearance.attach`](../../src/avatar-copier.lua#L547-L607)). When that doesn't connect them, the script welds the handle's attachment to the body attachment with the same name, and an accessory with no attachment at all goes on top of the head. An accessory that still can't be connected is skipped.
 
 ## Parts that refuse new meshes
 
-Some games replicate `MeshPart`s that reject `ApplyMesh`. For those, the real part keeps its mesh, joint and collisions, and a non-colliding, massless local copy of the new part is welded on top while the real one is hidden on your screen ([`Appearance.visualFallback`](../../src/avatar-copier.lua#L384-L399)) (a warning `[Lyra Appearance] <part>: using a local visual` is printed). The next apply removes these copies first.
+Some games replicate `MeshPart`s that reject `ApplyMesh`. For those, the real part keeps its mesh, joint and collisions, and a non-colliding, massless local copy of the new part is welded on top while the real one is hidden on your screen ([`Appearance.visualFallback`](../../src/avatar-copier.lua#L656-L671)) (a warning `[Lyra Appearance] <part>: using a local visual` is printed). The next apply removes these copies first.
 
 ## What the game added to your character
 
 Because the character is changed in place, everything the game attached to it stays where it was: tools and their grip welds, folders, models and parts welded to a limb, attachments with their effects, and the `BillboardGui`/`SurfaceGui` tags on the head. Attachments the avatar also has are updated in place, since game weapons can hold references to them.
 
-An accessory is removed only when the script added it, or when it holds no script and matches one of your own avatar's accessories by name (the script builds your own avatar once to learn the names, [`F.getSafeAccessoryNames`](../../src/avatar-copier.lua#L157-L173)). Everything else is treated as the game's and kept, which is how game items such as MM2's waist weapons survive. After an apply, the tags on the head are switched on and their text made fully visible ([`F.ensureTagsVisible`](../../src/avatar-copier.lua#L685)).
+An accessory is removed only when the script added it, or when it holds no script and matches one of your own avatar's accessories by name (the script builds your own avatar once to learn the names, [`F.getSafeAccessoryNames`](../../src/avatar-copier.lua#L204-L258)). Everything else is treated as the game's and kept, which is how game items such as MM2's waist weapons survive. After an apply, the tags on the head are switched on and their text made fully visible ([`F.ensureTagsVisible`](../../src/avatar-copier.lua#L1472)).
 
 Two cases worth knowing:
 
@@ -52,7 +52,7 @@ Two cases worth knowing:
 
 ## Games with special handling
 
-- **Evade** (`game.GameId` 3647333358, [`Overlay.EvadeGame`](../../src/avatar-copier.lua#L5545)): visual-only mode is always on, and the overlay follows Evade's separate render rig in `workspace.Rigs`.
+- **Evade** (`game.GameId` 3647333358, [`Overlay.EvadeGame`](../../src/avatar-copier.lua#L15230)): visual-only mode is always on, and the overlay follows Evade's separate render rig in `workspace.Rigs`.
 - **Murder Mystery 2**: waist weapons are game accessories and are kept (see above).
 
 ## Visual-only mode
@@ -61,11 +61,11 @@ The game's character is never touched, so it works where changing the body break
 
 ## What other players see
 
-Everything the script changes on your character is a client-side change, and Roblox doesn't replicate those to other players. The exception is animation: Roblox replicates what the Animator plays on your own character, so copied animations can be seen. `Config.AnimResync` replays the animation swap once, 1.2 s later, so players who missed the first start still load the new animations. Other Avatar Copier users with skin sync on see your skin drawn over your character.
+Everything the script changes on your character is a client-side change, and Roblox doesn't replicate those to other players. The exception is animation: Roblox replicates what the Animator plays on your own character, so copied animations can be seen. `Config.AnimResync` replays the animation swap once, 1.2 s later, so players who missed the first start still load the new animations. With a [server](../features/server.md) set, other Avatar Copier users in the same server see your skin drawn over your character.
 
 ## Phones and tablets
 
-The window adapts to the screen: a side rail with labels on wide windows, an icon rail below 760 px and a drawer below 520 px, with the interface slightly smaller on small screens when the size is Auto. Everything in the window works by touch. The hotkeys (free camera, mirror, ToolsGiver, hide interface) need a keyboard. To reopen the hidden window without a keyboard, use the floating button, the chat command or the Roblox menu shortcut; the settings page shows which of these work on the device.
+The window adapts to the screen: a side menu with labels on wide windows, an icon rail below 820 px and a drawer below 560 px, with the interface slightly smaller on small screens when the size is Auto. Everything in the window works by touch. The hotkeys (ToolsGiver, hide interface) need a keyboard. To reopen the hidden window without a keyboard, use the floating button, the chat command or the Roblox menu shortcut; the settings page shows which of these work on the device.
 
 ## Executors
 
@@ -76,7 +76,9 @@ The script checks every executor function with `type()` before calling it, so a 
 | `readfile`/`writefile`/`isfile` | Favorites, skins and settings last for the session only ("Storage unavailable…") |
 | `getcustomasset`/`getsynasset` | Vector icons and an "AC" text logo instead of the images; no creator photo |
 | `setclipboard`/`toclipboard` | Share codes and links are shown in a text box to copy by hand |
-| `request`/`http_request`/`syn.request` | No skin sync; the creator photo falls back to `game:HttpGet` |
+| `request`/`http_request`/`syn.request` | No user suggestions, Discord member count or server features; the creator photo and plugin downloads fall back to `game:HttpGet` |
+| `loadstring` | No [plugins](../tabs/plugins.md) |
+| `queue_on_teleport` | **Run again after a teleport** can't be turned on |
 | `firetouchinterest` | ToolsGiver doesn't touch tools lying in the workspace |
 
 **Copy animations** reads animation assets with `game:GetObjects`, and the Roblox menu avatar edits `CoreGui`; both need an executor that allows them, and both fail quietly when it doesn't.

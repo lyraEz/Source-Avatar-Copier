@@ -27,12 +27,14 @@ allowedUrls="$(grep -v '^#' tools/allowed-urls.txt | grep -v '^$' | sort -u)"
 extra="$(comm -23 <(echo "$urls") <(echo "$allowedUrls") | grep -v '^$' || true)"
 [ -z "$extra" ] || fail "URLs not in tools/allowed-urls.txt: $(echo $extra)"
 
-# 4. The version in the header, the window subtitle and the newest changelog entry agree.
+# 4. The version in the header, the window, What's new, the plugin api and the newest changelog entry agree.
 header="$(head -n 1 "$SRC" | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' || true)"
-subtitle="$(grep -oE 'by lyraEz   ·   v[0-9]+\.[0-9]+\.[0-9]+' "$SRC" | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' || true)"
+window="$(grep -m 1 -oE '^UI\.Version="v[0-9]+\.[0-9]+\.[0-9]+"' "$SRC" | grep -oE 'v[0-9.]+[0-9]' || true)"
+news="$(grep -m 1 -oE '^UI\.News=\{Version="v[0-9]+\.[0-9]+\.[0-9]+"' "$SRC" | grep -oE 'v[0-9.]+[0-9]' || true)"
+plugins="$(grep -m 1 -oE '^Plugins\.Version = "[0-9]+\.[0-9]+\.[0-9]+"' "$SRC" | grep -oE '[0-9.]+[0-9]' || true)"
 changelog="$(grep -m 1 -oE '^## v?[0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)"
-[ -n "$header" ] && [ "$header" = "$subtitle" ] && [ "$header" = "v$changelog" ] \
-    || fail "version mismatch: header=$header subtitle=$subtitle changelog=$changelog"
+[ -n "$header" ] && [ "$header" = "$window" ] && [ "$header" = "$news" ] && [ "$header" = "v$plugins" ] && [ "$header" = "v$changelog" ] \
+    || fail "version mismatch: header=$header window=$window news=$news plugins=$plugins changelog=$changelog"
 
 # 5. Text hygiene for every tracked text file.
 files="$(git ls-files --cached --others --exclude-standard)"

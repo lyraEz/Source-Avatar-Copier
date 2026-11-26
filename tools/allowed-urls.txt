@@ -1,5 +1,19 @@
 # URLs that may appear in src/. Anything else fails the check.
+# Roblox
 https://catalog.roblox.com/v1/search/items/details?Limit=30&SortType=
+https://users.roblox.com/v1/users/search?keyword=
+# The author's links and the Discord invite's member count
 https://discord.gg/8bxXcn2Vfb
+https://discord.com/api/v10/invites/
 https://github.com/lyraEz
 https://github.com/lyraEz.png?size=256
+# Run again after a teleport loads this file
+https://raw.githubusercontent.com/lyraEz/Source-Avatar-Copier/main/src/avatar-copier.lua
+# Plugins: the official plugin, its docs, and the link patterns a plugin may be installed from
+https://raw.githubusercontent.com/lyraEz/Avatar-Studio-Plugins/main/plugins/lyra-tools.lua
+https://github.com/lyraEz/Avatar-Studio-Plugins
+https://raw.githubusercontent.com/
+https://raw.githubusercontent.com/...
+https://raw%.githubusercontent%.com/[^/]+/[^/]+/.+
+https://gist%.githubusercontent%.com/[^/]+/.+
+https://github%.com/([%w%-_%.]+

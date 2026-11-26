@@ -2,7 +2,7 @@
 
 # <img src="../assets/icons/creator.png" width="40" alt=""> Creator
 
-Who made the script and where to find them: the Discord server and the GitHub profile of [lyraEz](https://github.com/lyraEz).
+Who made the script and where to find them: the Discord server and the GitHub profile of [lyraEz](https://github.com/lyraEz). The Discord is also on [Home](home.md) and at the bottom of the side menu.
 
 ## What is on the tab
 
@@ -23,16 +23,16 @@ A notification inviting you to the Discord appears **at most twice, ever**:
 1. 5 minutes into a session.
 2. Once more, 1 minute into the 10th run after that.
 
-It needs saved data (otherwise the counters would reset every run) and respects **Show notifications** in [Settings](settings.md). **Join the Discord** copies the invite, or opens this tab when copying isn't possible.
+It needs saved data (otherwise the counters would reset every run) and respects **Show notifications** and **Discord invite pop-up** in [Settings](settings.md#starting-the-script). **Join the Discord** copies the invite, or opens this tab when copying isn't possible.
 
 ## Under the hood
 
 | Part | Code | What it does |
 | --- | --- | --- |
-| The page | [`UI.buildCreator`](../../src/avatar-copier.lua#L5181-L5232) | The two cards, the copy buttons and the manual-copy fallback. |
-| The links | [`App.Creator`](../../src/avatar-copier.lua#L1430) | Name, GitHub and Discord addresses in one place. |
-| The photo | [`UI.loadCreatorPhoto`](../../src/avatar-copier.lua#L5154-L5179) | Downloads the photo once, checks it is a real PNG or JPEG under 2 MB, caches it. |
-| The invite | [`UI.schedulePromo`](../../src/avatar-copier.lua#L5515-L5539) | Counts runs in `Store.Promo` and shows the notification at most twice. |
+| The page | [`UI.buildCreator`](../../src/avatar-copier.lua#L13615-L13666) | The two cards, the copy buttons and the manual-copy fallback. |
+| The links | [`App.Creator`](../../src/avatar-copier.lua#L2922) | Name, GitHub and Discord addresses in one place. |
+| The photo | [`UI.loadCreatorPhoto`](../../src/avatar-copier.lua#L13588-L13613) | Downloads the photo once, checks it is a real PNG or JPEG under 2 MB, caches it. |
+| The invite | [`UI.schedulePromo`](../../src/avatar-copier.lua#L15200-L15224) | Counts runs in `Store.Promo` and shows the notification at most twice. |
 
 ### The photo is checked before it is used
 
@@ -52,7 +52,7 @@ The first 8 bytes of every PNG file, and the first 3 of every JPEG, are fixed. C
 
 ```lua excerpt
 function UI.schedulePromo()
-    if type(writefile)~="function" or Store.ReadOnly then return end
+    if type(writefile)~="function" or Store.ReadOnly or not Store.Settings.CopyDiscord then return end
     local promo=Store.Promo
     if promo.Shown>=2 then return end
     promo.Runs=math.min(promo.Runs+1,1000)

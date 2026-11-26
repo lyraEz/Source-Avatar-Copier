@@ -13,7 +13,7 @@ Open an issue with:
 
 Many problems depend on the game, so the game is the most useful detail. [Troubleshooting](docs/troubleshooting.md) may already explain the message.
 
-Please report security problems, such as a share code or a synced skin that does more than change how a character looks, privately to the maintainer on the Discord linked in the Creator tab instead of in a public issue.
+Please report security problems, such as a share code or a synced skin that does more than change how a character looks, or a way to run a plugin nobody installed, privately to the maintainer on the Discord linked in the Creator tab instead of in a public issue.
 
 ## Changing the code
 
@@ -25,10 +25,11 @@ Please report security problems, such as a share code or a synced skin that does
 
 ## What fits the project
 
-- The script stays a single file that runs without downloading code. Changes that load code from the network, add telemetry, or add a key system or obfuscation won't be merged.
+- The script stays a single file that runs without downloading code. The one exception is the Plugins tab: a plugin is only downloaded and run after the player installs it there, from a link they paste or the official Lyra Tools button. Other changes that load code from the network, add telemetry, or add a key system or obfuscation won't be merged.
+- Features that talk to a server stay behind `Config.ServerUrl`, which is empty in this repository, and hide what can't work without it.
 - Anything that reads outside data (saved files, share codes, synced skins) has to validate it before using it.
 - Every executor function stays optional: check it with `type()` and keep the feature working, or clearly off, without it.
-- Messages the player sees are in English and say what to do next.
+- Messages the player sees are in English and say what to do next. Add a line for each new one to the translation table (`Lang.Data`), with all six languages; see [Themes and languages](docs/features/themes-and-languages.md#adding-or-fixing-a-translation).
 
 Commit messages describe the change in a short sentence, like the existing history.
 
